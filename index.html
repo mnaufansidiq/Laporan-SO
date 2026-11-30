@@ -32,6 +32,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 .item-box{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:8px;padding:12px;margin-bottom:10px;font-size:12px}
 .item-box .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .item-box .badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.by{font-size:10px;color:#00796b;font-weight:400;margin-left:6px}
 .badge-kritis{background:#ffcdd2;color:#c62828}
 .badge-mayor{background:#ffe0b2;color:#ef6c00}
 .badge-minor{background:#fff9c4;color:#f9a825}
@@ -42,10 +43,6 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 .empty-msg{color:#888;font-style:italic;text-align:center;padding:30px}
 .logo-preview{max-width:80px;max-height:80px;object-fit:contain;margin-top:8px;border:1px dashed #ccc;padding:4px;border-radius:4px}
 .no-logo{color:#888;font-size:11px;font-style:italic;margin-top:8px}
-.doc-number-box{background:#e3f2fd;border:1px dashed #1565c0;padding:12px;border-radius:8px;margin-bottom:14px}
-.doc-number-box .label{font-size:11px;color:#1565c0;font-weight:600;margin-bottom:4px}
-.doc-number-box .number{font-size:18px;font-weight:700;color:#1a237e;font-family:'Courier New',monospace}
-.doc-number-box .info{font-size:11px;color:#555;margin-top:4px}
 .section-block{background:#f1f3f9;padding:14px;border-radius:8px;margin-bottom:16px}
 .section-block h4{font-size:13px;color:#1a237e;margin-bottom:10px}
 .month-picker-popup{display:none;position:absolute;top:100%;left:0;z-index:50;background:white;border:1px solid #ccc;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:12px;width:240px;margin-top:4px}
@@ -65,6 +62,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 .foto-item{display:flex;gap:12px;background:#f8f9fa;border:1px solid #e0e0e0;border-radius:8px;padding:10px;margin-bottom:10px;align-items:flex-start}
 .foto-item .no{background:#1a237e;color:white;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
 .foto-item img{width:110px;height:90px;object-fit:cover;border-radius:6px;border:1px solid #ccc;flex-shrink:0}
+.foto-item .ph{width:110px;height:90px;border-radius:6px;border:1px dashed #aaa;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;text-align:center}
 .foto-item .body{flex:1;min-width:0}
 .foto-item textarea{width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:12px;font-family:inherit;resize:vertical}
 .foto-actions{display:flex;gap:6px;margin-top:6px}
@@ -72,6 +70,11 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 .foto-actions button.del{background:#c62828}
 .foto-actions button:disabled{opacity:.35;cursor:default}
 .upload-zone{border:2px dashed #9fa8da;background:#f5f6ff;border-radius:8px;padding:14px;text-align:center;font-size:12px;color:#555}
+.teambar{background:white;border:1px solid #80cbc4;border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.teambar .trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.teambar input{padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;font-family:inherit;min-width:140px;flex:1}
+.teambar .tb{width:auto;padding:8px 14px;font-size:12px;margin-top:0;display:inline-block}
+#syncInfo{font-size:12px;color:#00796b;margin-top:8px}
 @media(max-width:500px){.foto-item{flex-direction:column}.foto-item img{width:100%;height:160px}}
 </style>
 </head>
@@ -85,6 +88,18 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
     <button type="button" class="btn btn-primary" style="width:auto;padding:8px 14px;font-size:12px" onclick="lanjutkanDraft()">▶️ Lanjutkan Draft</button>
     <button type="button" class="btn btn-secondary" style="width:auto;padding:8px 14px;font-size:12px;display:inline-block" onclick="mulaiBaru()">🆕 Mulai Baru</button>
   </span>
+</div>
+
+<div class="teambar">
+  <div style="font-size:13px;font-weight:700;color:#00695c;margin-bottom:8px">👥 Kerja Bareng (Sesi Tim)</div>
+  <div class="trow">
+    <input type="text" id="myName" placeholder="Nama Anda, mis. Naufan">
+    <input type="text" id="teamCode" placeholder="Kode tim (6-36 huruf/angka, tanpa spasi)">
+    <button type="button" class="btn btn-primary tb" id="btnTim" onclick="jadikanTim()">👥 Jadikan Sesi Tim</button>
+    <button type="button" class="btn btn-success tb" id="btnGabung" onclick="gabungTim()">➡️ Gabung Sesi Tim</button>
+    <button type="button" class="btn btn-secondary tb" id="btnKeluar" onclick="keluarTim()" style="display:none;background:#c62828">🚪 Keluar dari Tim</button>
+  </div>
+  <div id="syncInfo">Mode sendiri. Isi nama + kode tim untuk kerja bareng: satu orang klik "Jadikan Sesi Tim", yang lain "Gabung Sesi Tim".</div>
 </div>
 
 <div style="background:white;border:1px solid #e0e0e0;border-radius:10px;padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -101,7 +116,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 
 <div class="section-block">
 <h4>🖼️ Logo (tampil di tengah header)</h4>
-<div class="form-group"><label>Ganti Logo (opsional — default sudah logo RS JIH)</label><input type="file" id="logoFile" accept="image/png,image/jpeg,image/jpg" onchange="handleLogoUpload(event)"><div id="logoPreviewContainer"><img src="" class="logo-preview" alt="Logo"></div><button type="button" class="btn btn-secondary" id="removeLogoBtn" onclick="resetLogoToDefault()">↩️ Kembali ke Logo Default</button></div>
+<div class="form-group"><label>Ganti Logo (opsional — default sudah logo RS JIH; logo hanya lokal, tidak ikut tersinkron)</label><input type="file" id="logoFile" accept="image/png,image/jpeg,image/jpg" onchange="handleLogoUpload(event)"><div id="logoPreviewContainer"><img src="" class="logo-preview" alt="Logo"></div><button type="button" class="btn btn-secondary" id="removeLogoBtn" onclick="resetLogoToDefault()">↩️ Kembali ke Logo Default</button></div>
 </div>
 
 <div class="form-row"><div class="form-group"><label>Jenis SO</label><select id="jenisSO"><option value="Monthly">Monthly</option><option value="Periodic">Periodic</option></select></div><div class="form-group"><label id="lblTanggalSO">Tanggal SO (Dari)</label><input type="date" id="tanggalSO"></div></div>
@@ -141,7 +156,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 
 <hr style="border:none;border-top:1px solid #ddd;margin:16px 0">
 <h3 style="color:#1a237e;font-size:14px;margin-bottom:12px">📝 Rekomendasi & Konklusi</h3>
-<div class="form-group"><label>Overall Rating</label><select id="overallRating" onchange="renderPreview()"><option value="Memuaskan">Memuaskan</option><option value="Perlu Perbaikan">Perlu Perbaikan</option><option value="Tidak Memuaskan">Tidak Memuaskan</option></select></div>
+<div class="form-group"><label>Overall Rating</label><select id="overallRating"><option value="Memuaskan">Memuaskan</option><option value="Perlu Perbaikan">Perlu Perbaikan</option><option value="Tidak Memuaskan">Tidak Memuaskan</option></select></div>
 <div class="form-group"><label>Level Elaborasi AI (Rekomendasi &amp; Konklusi)</label><select id="levelElaborasiSO"><option value="ringkas">Ringkas — kalimat singkat, langsung ke inti</option><option value="standar" selected>Standar — kalimat lengkap dengan konteks secukupnya</option><option value="detail">Detail — naratif, implikasi & tindak lanjut dijelaskan</option></select></div>
 <div class="form-group"><label>Rekomendasi Pengawas <button type="button" id="btnAiRekomendasi" onclick="generateRekomendasiAI()" style="font-size:10px;padding:3px 8px;background:#6a1b9a;color:white;border:none;border-radius:4px;cursor:pointer;margin-left:6px">🤖 Generate dengan AI</button></label><textarea id="rekomendasi" rows="5" placeholder="Klik 'Generate dengan AI' — atau tulis manual..."></textarea><div id="aiRekomendasiStatus" style="font-size:11px;color:#6a1b9a;margin-top:4px;display:none">✨ Sedang menyusun rekomendasi...</div><div id="aiRekomendasiProvider" style="font-size:11px;color:#888;margin-top:4px;display:none"></div></div>
 
@@ -152,7 +167,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 <h3 style="color:#1a237e;font-size:14px;margin-bottom:12px">📎 Lampiran Foto</h3>
 <div class="upload-zone">
   <input type="file" id="lampiranFile" accept="image/*" multiple onchange="handleLampiranUpload(event)" style="max-width:100%">
-  <div style="margin-top:6px">Bisa pilih lebih dari satu foto sekaligus. Foto otomatis dikompres agar ringan.</div>
+  <div style="margin-top:6px">Bisa pilih lebih dari satu foto sekaligus. Foto otomatis dikompres (maks. 800px) agar ringan dan ikut tersinkron ke anggota tim.</div>
 </div>
 <div id="lampiranStatus" style="font-size:11px;color:#1a237e;margin-top:6px;display:none"></div>
 <div id="daftarLampiran" style="margin-top:12px"></div>
@@ -168,11 +183,15 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 </div>
 
 <script>
-let lokasiList=[],pengawasList=[],hasilPengawasanList=[],temuanList=[],temuanCounter=1,editingIndex=-1;
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let lokasiList=[],pengawasList=[],hasilPengawasanList=[],temuanList=[],temuanCounter=1,editingTmnId='',editingHPId='';
 let konklusiSedangDiproses=false;
 let rekomendasiSedangDiproses=false;
+const lokasiNames=()=>lokasiList.map(l=>l.v);
+const byTxt=o=>(o&&o.by)?'<span class="by">oleh '+escapeHtml(o.by)+'</span>':'';
 
-/* ---------- Logo default (RS JIH) — tertanam di kode, tidak perlu upload ulang tiap buka halaman ---------- */
+/* ---------- Logo default (RS JIH) ---------- */
 const DEFAULT_LOGO_MIME='image/png';
 const DEFAULT_LOGO_BASE64='iVBORw0KGgoAAAANSUhEUgAAAJQAAACUCAMAAABC4vDmAAAAz1BMVEX///8XN4Ll5eXf399JXYgLMoAAKHxJXI+Lka8SNYL///0tPIELMnv///cuSIbd4edDVIvr7fPX3OQAEnYjQX0UNIcRNHoYOIAAJXwAEWwZPYXK09nJytAAFnSOl7MAIHjz9fYAG24ALHyRmrEAAG+wu8ldbZufqLoAAGV8hqUAInCbo7uWoL0AJ3Opr8FidaAAAFtccJRQYodHVIMnNnNUY5LM0uCHj6OotNCKmqpsfp4kQII5V4ItSYA7Q4VGUpNiaIyrub4AJmpvc5Bwc5t0kKEFAAAIc0lEQVR4nO2aC3OiOhiGIwpqVuXWCi63CERBV1httWfldM/p6v//TSfhYm2lNjtbqWeGd9oZhS/J45t7AHDg6sSBGopNNRSraihW1VCsqqFYVUOxqoZiVQ3FqhqKVTUUqyqGgkxRrFDwHeXF0Q/vBH4g1OrLOSV3SlYaWt6fi7tvMRXGCtVyu+ck3IupmxP9bFiv/bFQfOOcNHdgAIiWztmoRrVQhOpGhGvhfFDVUI0Gf2Os3U+BKm0peYlu0pwQq7TSIHL5UlBDqVS5QcOfxsRt9JKykMHwUlDdwUYuU9G+3a/KxLlRykI2N7fdS0GJZfcgfMiphl+MUCwdH5WqoYhCa5h5dSOWTyXVQ0HvL8/Rsj443JSGVA/lzXjcsXKq+1KvKoWi5ROXNBUfvPpllqSvEopO+x4dx7XG5oelUSyNvy+pwWqdQmHa8zQt2MytfNweoM+FAqaagmhd34DbrAb59qdDZfZ0Sa+D0NMpn3sdUN3ugrYjCMfXAAVzKMdL+yGcXRFUQ6+haqiLQEE4Eogc6XOhwDNUqo5NNT1Nf3EoCNBBsIBCRqmUfiVQZGOujGeCnmoUGxnUHH8flSnYVgRl3PDFjsWNc6e+bazyXZXjpecHStK92BYLEyhDeN4DPkOZb0A1xg80vZE0LgYlbEj2z0zEqc17UA1n2gdo0LsA1F1Koqm2sjjeKxdQwhmohhohyb3EZtRLl3JCWPik8cLtrevqRfXNsS+cyKVLUU2YKMV2Vd9+KBSkVKon9vLs3faaqv1QDAnNdIj6Np9/I7Jz8aTSZmt5vciW78Ky/6FQxCt9ESqD3Cf9x+txKgvCGEcRjlCexuh1hVi+c7PjBmHFWBQ7FLRthc99ch4O54QvoYaWMx7PHLlIY4z+5dZCtlHVJ2w+/RYUPPQ7Z14wvZqQAXFSawy/yodUhtjKf4iwZCzot06HuSTP3npAqCA9hWq8gEITIWtP+lJEp3n+ERRxRsmZEsfj7pf9fn4cbAYLolFefQVUcRaM/i46xlKUJqxUzE6JB59s8dGdhUWbynpdJ98VJzkUl6kZFz7FouQuloxUrFDNLxnT0PFEoUdHHJyK9LXiAxEqnIoFPlPenlaiJNAqRB97jp6fsTqh+NhLh0TLoRofyeqKz1DHB4/6WsyGT2f7oVD53GfZ4DGvkVN1B/IB6vhI1m3B/fhyZ57uFkKyMvo9KL3NQS7htQtBZespOSvgVHwplHuHwCXXU/kiT0nKvXp2iov1vKHfEp/A5aGIxOFYyNfDs5mTS9ed3qGhe+tJpmU+DFSwcVCmBxVDQvq5GBK4/uFRWjUbh9fywlRZXz9MM68f71V8kveY1uToFdRrVQwlpYPF4gqhujlUci1Qt0dQV+PUFUNlXf/Kqi+FMtO1xLVANdyVDEEkZIuVK4BK516NrE9MK2PqLj4ZCqBltvzThJXxk27OtYYenS7lKp5m5MdsmaK5bUMiixpt5n32ozVSgVwr9arbcNfEq+EsKktfNVTRrOiTIkOazUvTV/5kFKLi1Q3iFS5PXz0UlKWMalh2hF4BVNkrUfiLEi9yr9pyaYiYjvUXgUqwUiLc6/2j5O+5DF2pLETBlzuI5S21RE5XEwZKnI9XfFkIiWlcCupNacSg1nsvKlX/qhK/kJf6lUFpug3hu15VCqV11Tkdr97z6oOh/nZOT6SPtMjGcbg6H6ZLHwo17ZxVNt+RGefb+biSh25/AEW2uuf0HHc2jPF4mB3q/G22MEbVLzSzqoZi1SnUcZvN2y08upddhaVJjr/C0i/wxQ14mvYNqFcYJa+QE6Z+hnxUIixii4KP02U/o7gKi9gson9SwAkUNDDeGAgq2ACgiQ0IMSYhJpb79Dsma0+EMSKXTZTmrsw9AwEoY6yQ7DemDDhy38AKl57wcbRIzo6UBzLAciQ/kmef/kORfKFXRKzAd6BA6Pu+GsIomADgBWuAAj8C3CygT65WgR+Spa2+EAHyfYX+VHPmBxb55Pn+gKD9DBS4/r4C7WCOA99SgyeaJ9laKLMeAE9BC3rBFnbomwFR8C8E9ne8/W68W30dx4se9U00igGYWzFQRvweRK6wJZspZzIQ6ElvQta8rptCSSOMKO/9TRwQVElv2k4LgbUzVbyJ27KzAo0gwpYJsLOEc/KLO1YHAGztSfwE+fHrhlUCpWI4GRsZlBqTtN1EDnV+TbJRp53AIJuA5Mkw+BQKSsIWkybWDCbYnwP5HwEvFgRkbZFpzrO8oslJLfRowwLKdmJFsZ09MAP8dGJUGZQex7/aMlZjmELZqh3gZPkoIRgPRcPZEqd4UsXd29QpPBg7Q4P+FC5ZI1JPvxbEBQpF6sbyDk01PSY+QAlC4I+HMewj+scA5fZ0siXB6pY6tQQ7f/O1PcLthOOGAxwlEkeqb/r0xPMpFETmyglR251jqacgqbu1buQyKHAM5axMHM7i7NZrptI2FQ1UA+CxpKCJ8wDaLtdxhtzS3URObzz6ZWExueFA36VQxEwMIyc0xrfj0WJmkzYlxg7Z/LVo9R1BUcnG9KhNwYi0qXKV9T4cqXdI7AnJwFU3cvIVReoEhipu+XPDsP0t10g4CB2dOsU5wjpRse2HioH9pC+piqiNtqBNGljf9u2jjOHSfbRsMCcd2PY7fRj5MTMU3pnwYR+B5qS9nphQDB8QF2KI99NwR5yRd3suDDkAt2GTOm/s2+snuN3RvfNup3T2Irm0M7y9SbLavzjsUPZSCIG5j/p4N+1Dc/fWku/NuY+URx9fv5gtwGEIh8+TEESH4fo4tGxtBdHR1HJm5fU/mZCvQDUUq2ooVtVQrKqhWFVDsaqGYlUNxaoailU1FKtqKFbVUKyqoVhVQ7GqhmJVDcWqGopVHDCbVyfzP9T7JBvE27rHAAAAAElFTkSuQmCC';
 const DEFAULT_LOGO_DATA_URL='data:'+DEFAULT_LOGO_MIME+';base64,'+DEFAULT_LOGO_BASE64;
@@ -181,15 +200,14 @@ function base64ToArrayBuffer(base64){
   for(let i=0;i<len;i++){bytes[i]=binary.charCodeAt(i)}
   return bytes.buffer;
 }
-// Mulai dengan logo default RS JIH sudah terisi (bukan null) — tidak perlu upload manual tiap buka halaman.
 let logoDataUrl=DEFAULT_LOGO_DATA_URL,logoArrayBuffer=base64ToArrayBuffer(DEFAULT_LOGO_BASE64),logoMimeType=DEFAULT_LOGO_MIME;
 
-/* ==== KONFIGURASI WORKER (edit URL di bawah ini sesuai Worker Anda) ==== */
+/* ==== KONFIGURASI WORKER ==== */
 const HARDCODED_WORKER_URL='https://so-proxy.mnaufansidiq.workers.dev/';
 
 /* ---------- Logo ---------- */
 function renderLogoPreview(){
-  document.getElementById('logoPreviewContainer').innerHTML='<img src="'+logoDataUrl+'" class="logo-preview" alt="Logo">';
+  $('logoPreviewContainer').innerHTML='<img src="'+logoDataUrl+'" class="logo-preview" alt="Logo">';
 }
 function handleLogoUpload(event){
   let file=event.target.files[0];
@@ -207,13 +225,11 @@ function handleLogoUpload(event){
   readerBuf.onload=function(e){logoArrayBuffer=e.target.result};
   readerBuf.readAsArrayBuffer(file);
 }
-// Dulu "Hapus Logo" (mengosongkan). Sekarang logo selalu ada (default RS JIH), jadi
-// tombol ini mengembalikan ke logo default — dipakai kalau sempat ganti logo lain.
 function resetLogoToDefault(){
   logoDataUrl=DEFAULT_LOGO_DATA_URL;
   logoArrayBuffer=base64ToArrayBuffer(DEFAULT_LOGO_BASE64);
   logoMimeType=DEFAULT_LOGO_MIME;
-  document.getElementById('logoFile').value='';
+  $('logoFile').value='';
   renderLogoPreview();
   renderPreview();
 }
@@ -224,7 +240,7 @@ let mpViewYear=new Date().getFullYear(),mpSelectedMonth=null,mpSelectedYear=null
 
 function toggleMonthPicker(e){
   e.stopPropagation();
-  let popup=document.getElementById('monthPickerPopup');
+  let popup=$('monthPickerPopup');
   if(popup.classList.contains('open')){closeMonthPicker();return}
   if(mpSelectedYear)mpViewYear=mpSelectedYear;
   renderMonthPicker();
@@ -232,12 +248,12 @@ function toggleMonthPicker(e){
   document.addEventListener('click',outsideMonthPickerClick);
 }
 function closeMonthPicker(){
-  document.getElementById('monthPickerPopup').classList.remove('open');
+  $('monthPickerPopup').classList.remove('open');
   document.removeEventListener('click',outsideMonthPickerClick);
 }
 function outsideMonthPickerClick(e){
-  let popup=document.getElementById('monthPickerPopup');
-  let input=document.getElementById('periodeBulanTahun');
+  let popup=$('monthPickerPopup');
+  let input=$('periodeBulanTahun');
   if(!popup.contains(e.target)&&e.target!==input)closeMonthPicker();
 }
 function mpChangeYear(delta){
@@ -247,12 +263,13 @@ function mpChangeYear(delta){
 function mpPickMonth(idx){
   mpSelectedMonth=idx;
   mpSelectedYear=mpViewYear;
-  document.getElementById('periodeBulanTahun').value=MONTH_NAMES[idx]+' '+mpViewYear;
+  $('periodeBulanTahun').value=MONTH_NAMES[idx]+' '+mpViewYear;
   closeMonthPicker();
   renderPreview();
+  pushGen();
 }
 function renderMonthPicker(){
-  let popup=document.getElementById('monthPickerPopup');
+  let popup=$('monthPickerPopup');
   let h='<div class="mp-year-nav"><button type="button" onclick="mpChangeYear(-1)">‹</button><span>'+mpViewYear+'</span><button type="button" onclick="mpChangeYear(1)">›</button></div><div class="mp-months">';
   MONTH_NAMES.forEach((m,i)=>{
     let sel=(mpSelectedMonth===i&&mpSelectedYear===mpViewYear)?' selected':'';
@@ -262,162 +279,185 @@ function renderMonthPicker(){
   popup.innerHTML=h;
 }
 function getPeriodeBulanValue(){
-  return mpSelectedMonth!==null?MONTH_NAMES[mpSelectedMonth]+' '+mpSelectedYear:(document.getElementById('periodeBulanTahun').value||'-');
+  return mpSelectedMonth!==null?MONTH_NAMES[mpSelectedMonth]+' '+mpSelectedYear:($('periodeBulanTahun').value||'-');
 }
 
 /* ---------- Lokasi Gudang/Depo ---------- */
 function tambahLokasi(){
-  let v=document.getElementById('lokasiInput').value.trim();
+  let v=$('lokasiInput').value.trim();
   if(!v){alert('Nama lokasi wajib diisi!');return}
-  lokasiList.push(v);
-  document.getElementById('lokasiInput').value='';
+  let it={_id:uid(),t0:Date.now(),by:ME,v};
+  lokasiList.push(it);
+  pushItem('lok',it);
+  $('lokasiInput').value='';
   renderDaftarLokasi();renderPreview();
 }
-function hapusLokasi(i){lokasiList.splice(i,1);renderDaftarLokasi();renderPreview()}
+function hapusLokasi(id){
+  lokasiList=lokasiList.filter(l=>l._id!==id);
+  pushDel('lok',id);
+  renderDaftarLokasi();renderPreview();
+}
 function renderDaftarLokasi(){
-  let c=document.getElementById('daftarLokasi');
+  let c=$('daftarLokasi');
   if(lokasiList.length===0){c.innerHTML='';return}
   let h='';
-  lokasiList.forEach((l,i)=>{h+='<span class="chip">'+l+' <button onclick="hapusLokasi('+i+')">✕</button></span>'});
+  lokasiList.forEach(l=>{h+='<span class="chip">'+escapeHtml(l.v)+byTxt(l)+' <button onclick="hapusLokasi(\''+l._id+'\')">✕</button></span>'});
   c.innerHTML=h;
 }
 
 /* ---------- Petugas Pengawas ---------- */
 function tambahPengawas(){
-  let nama=document.getElementById('pengawasNama').value.trim(),id=document.getElementById('pengawasId').value.trim();
+  let nama=$('pengawasNama').value.trim(),id=$('pengawasId').value.trim();
   if(!nama){alert('Nama pengawas wajib diisi!');return}
-  pengawasList.push({nama,id});
-  document.getElementById('pengawasNama').value='';
-  document.getElementById('pengawasId').value='';
+  let it={_id:uid(),t0:Date.now(),by:ME,nama,id};
+  pengawasList.push(it);
+  pushItem('pgw',it);
+  $('pengawasNama').value='';
+  $('pengawasId').value='';
   renderDaftarPengawas();renderPreview();
 }
-function hapusPengawas(i){pengawasList.splice(i,1);renderDaftarPengawas();renderPreview()}
+function hapusPengawas(id){
+  pengawasList=pengawasList.filter(p=>p._id!==id);
+  pushDel('pgw',id);
+  renderDaftarPengawas();renderPreview();
+}
 function renderDaftarPengawas(){
-  let c=document.getElementById('daftarPengawas');
+  let c=$('daftarPengawas');
   if(pengawasList.length===0){c.innerHTML='';return}
   let h='';
-  pengawasList.forEach((a,i)=>{
-    h+='<div style="display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #ddd;border-radius:6px;padding:6px 10px;margin-bottom:6px;font-size:12px"><span><strong>'+a.nama+'</strong>'+(a.id?' — '+a.id:'')+'</span><button onclick="hapusPengawas('+i+')" style="padding:3px 8px;font-size:10px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">Hapus</button></div>';
+  pengawasList.forEach(a=>{
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #ddd;border-radius:6px;padding:6px 10px;margin-bottom:6px;font-size:12px"><span><strong>'+escapeHtml(a.nama)+'</strong>'+(a.id?' — '+escapeHtml(a.id):'')+byTxt(a)+'</span><button onclick="hapusPengawas(\''+a._id+'\')" style="padding:3px 8px;font-size:10px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">Hapus</button></div>';
   });
   c.innerHTML=h;
 }
 
 /* ---------- Hasil Pengawasan ---------- */
-let editingIndexHP=-1;
 function tambahHasilPengawasan(){
-  let lokasi=document.getElementById('hpLokasi').value.trim(),tanggal=document.getElementById('hpTanggal').value,kondisi=document.getElementById('hpKondisi').value,hasil=document.getElementById('hpHasil').value.trim();
+  let lokasi=$('hpLokasi').value.trim(),tanggal=$('hpTanggal').value,kondisi=$('hpKondisi').value,hasil=$('hpHasil').value.trim();
   if(!lokasi||!hasil){alert('Lokasi dan Hasil Pengawasan wajib diisi!');return}
-  let data={lokasi,tanggal,kondisi,hasil};
-  if(editingIndexHP>=0){
-    hasilPengawasanList[editingIndexHP]=data;
+  let ex=editingHPId?hasilPengawasanList.find(a=>a._id===editingHPId):null;
+  if(ex){
+    Object.assign(ex,{lokasi,tanggal,kondisi,hasil,by:ME});
+    pushItem('hp',ex);
     batalEditHasilPengawasan(false);
     renderDaftarHasilPengawasan();renderPreview();
     return;
   }
-  hasilPengawasanList.push(data);
-  document.getElementById('hpLokasi').value='';
-  document.getElementById('hpTanggal').value='';
-  document.getElementById('hpHasil').value='';
-  document.getElementById('hpKondisi').value='Baik';
+  let it={_id:uid(),t0:Date.now(),by:ME,lokasi,tanggal,kondisi,hasil};
+  hasilPengawasanList.push(it);
+  pushItem('hp',it);
+  if(editingHPId)batalEditHasilPengawasan(false);
+  $('hpLokasi').value='';
+  $('hpTanggal').value='';
+  $('hpHasil').value='';
+  $('hpKondisi').value='Baik';
   renderDaftarHasilPengawasan();renderPreview();
 }
-function editHasilPengawasan(i){
-  let p=hasilPengawasanList[i];
-  editingIndexHP=i;
-  document.getElementById('hpLokasi').value=p.lokasi;
-  document.getElementById('hpTanggal').value=p.tanggal;
-  document.getElementById('hpKondisi').value=p.kondisi;
-  document.getElementById('hpHasil').value=p.hasil;
-  document.getElementById('btnTambahHP').textContent='💾 Update Hasil Pengawasan';
-  document.getElementById('btnBatalEditHP').style.display='block';
-  document.getElementById('hpLokasi').scrollIntoView({behavior:'smooth',block:'center'});
+function editHasilPengawasan(id){
+  let p=hasilPengawasanList.find(a=>a._id===id);
+  if(!p)return;
+  editingHPId=id;
+  $('hpLokasi').value=p.lokasi;
+  $('hpTanggal').value=p.tanggal;
+  $('hpKondisi').value=p.kondisi;
+  $('hpHasil').value=p.hasil;
+  $('btnTambahHP').textContent='💾 Update Hasil Pengawasan';
+  $('btnBatalEditHP').style.display='block';
+  $('hpLokasi').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function batalEditHasilPengawasan(resetForm=true){
-  editingIndexHP=-1;
-  document.getElementById('btnTambahHP').textContent='➕ Tambah Hasil Pengawasan';
-  document.getElementById('btnBatalEditHP').style.display='none';
+  editingHPId='';
+  $('btnTambahHP').textContent='➕ Tambah Hasil Pengawasan';
+  $('btnBatalEditHP').style.display='none';
   if(resetForm){
-    document.getElementById('hpLokasi').value='';
-    document.getElementById('hpTanggal').value='';
-    document.getElementById('hpHasil').value='';
-    document.getElementById('hpKondisi').value='Baik';
+    $('hpLokasi').value='';
+    $('hpTanggal').value='';
+    $('hpHasil').value='';
+    $('hpKondisi').value='Baik';
   }
 }
-function hapusHasilPengawasan(i){
-  if(i===editingIndexHP)batalEditHasilPengawasan();
-  hasilPengawasanList.splice(i,1);
+function hapusHasilPengawasan(id){
+  if(id===editingHPId)batalEditHasilPengawasan();
+  hasilPengawasanList=hasilPengawasanList.filter(a=>a._id!==id);
+  pushDel('hp',id);
   renderDaftarHasilPengawasan();renderPreview();
 }
 function kondisiBadgeClass(k){return k==='Baik'?'badge-baik':(k==='Cukup'?'badge-cukup':'badge-kendala')}
 function renderDaftarHasilPengawasan(){
-  let c=document.getElementById('daftarHasilPengawasan');
+  let c=$('daftarHasilPengawasan');
   if(hasilPengawasanList.length===0){c.innerHTML='';return}
   let h='<p style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px">Daftar Hasil Pengawasan:</p>';
-  hasilPengawasanList.forEach((p,i)=>{
-    h+='<div class="item-box"><div class="head"><span><strong>'+p.lokasi+'</strong>'+(p.tanggal?' — '+fmtTanggal(p.tanggal):'')+'</span><span class="badge '+kondisiBadgeClass(p.kondisi)+'">'+p.kondisi+'</span></div><div style="color:#666">'+p.hasil+'</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="editHasilPengawasan('+i+')" style="padding:4px 10px;font-size:11px;background:#1565c0;color:white;border:none;border-radius:4px;cursor:pointer">✏️ Edit</button><button onclick="hapusHasilPengawasan('+i+')" style="padding:4px 10px;font-size:11px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">🗑️ Hapus</button></div></div>';
+  hasilPengawasanList.forEach(p=>{
+    h+='<div class="item-box"><div class="head"><span><strong>'+escapeHtml(p.lokasi)+'</strong>'+(p.tanggal?' — '+fmtTanggal(p.tanggal):'')+byTxt(p)+'</span><span class="badge '+kondisiBadgeClass(p.kondisi)+'">'+escapeHtml(p.kondisi)+'</span></div><div style="color:#666">'+escapeHtml(p.hasil)+'</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="editHasilPengawasan(\''+p._id+'\')" style="padding:4px 10px;font-size:11px;background:#1565c0;color:white;border:none;border-radius:4px;cursor:pointer">✏️ Edit</button><button onclick="hapusHasilPengawasan(\''+p._id+'\')" style="padding:4px 10px;font-size:11px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">🗑️ Hapus</button></div></div>';
   });
   c.innerHTML=h;
 }
 
 /* ---------- Temuan ---------- */
 function tambahTemuan(){
-  let no=document.getElementById('noTemuan').value||temuanCounter,risiko=document.getElementById('risikoTemuan').value,kondisi=document.getElementById('kondisiTemuan').value.trim();
+  let no=$('noTemuan').value||temuanCounter,risiko=$('risikoTemuan').value,kondisi=$('kondisiTemuan').value.trim();
   if(!kondisi){alert('Kondisi temuan wajib diisi!');return}
-  let data={no,risiko,kondisi};
-  if(editingIndex>=0){
-    temuanList[editingIndex]=data;
+  let ex=editingTmnId?temuanList.find(a=>a._id===editingTmnId):null;
+  if(ex){
+    Object.assign(ex,{no,risiko,kondisi,by:ME});
+    pushItem('tmn',ex);
     batalEditTemuan(false);
     renderDaftarTemuan();renderPreview();
     return;
   }
-  temuanList.push(data);
+  let it={_id:uid(),t0:Date.now(),by:ME,no,risiko,kondisi};
+  temuanList.push(it);
+  pushItem('tmn',it);
+  if(editingTmnId)batalEditTemuan(false);
   temuanCounter++;
-  document.getElementById('kondisiTemuan').value='';
-  document.getElementById('noTemuan').value=temuanCounter;
+  $('kondisiTemuan').value='';
+  $('noTemuan').value=temuanCounter;
   renderDaftarTemuan();renderPreview();
 }
-function editTemuan(i){
-  let t=temuanList[i];
-  editingIndex=i;
-  document.getElementById('noTemuan').value=t.no;
-  document.getElementById('risikoTemuan').value=t.risiko;
-  document.getElementById('kondisiTemuan').value=t.kondisi;
-  document.getElementById('btnTambahTemuan').textContent='💾 Update Temuan';
-  document.getElementById('btnBatalEdit').style.display='block';
-  document.getElementById('noTemuan').scrollIntoView({behavior:'smooth',block:'center'});
+function editTemuan(id){
+  let t=temuanList.find(a=>a._id===id);
+  if(!t)return;
+  editingTmnId=id;
+  $('noTemuan').value=t.no;
+  $('risikoTemuan').value=t.risiko;
+  $('kondisiTemuan').value=t.kondisi;
+  $('btnTambahTemuan').textContent='💾 Update Temuan';
+  $('btnBatalEdit').style.display='block';
+  $('noTemuan').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function batalEditTemuan(resetForm=true){
-  editingIndex=-1;
-  document.getElementById('btnTambahTemuan').textContent='➕ Tambah Temuan';
-  document.getElementById('btnBatalEdit').style.display='none';
+  editingTmnId='';
+  $('btnTambahTemuan').textContent='➕ Tambah Temuan';
+  $('btnBatalEdit').style.display='none';
   if(resetForm){
-    document.getElementById('kondisiTemuan').value='';
-    document.getElementById('noTemuan').value=temuanCounter;
+    $('kondisiTemuan').value='';
+    $('noTemuan').value=temuanCounter;
   }
 }
-function hapusTemuan(i){
-  if(i===editingIndex)batalEditTemuan();
-  temuanList.splice(i,1);
+function hapusTemuan(id){
+  if(id===editingTmnId)batalEditTemuan();
+  temuanList=temuanList.filter(a=>a._id!==id);
+  pushDel('tmn',id);
   renderDaftarTemuan();renderPreview();
 }
 function renderDaftarTemuan(){
-  let c=document.getElementById('daftarTemuan');
+  let c=$('daftarTemuan');
   if(temuanList.length===0){c.innerHTML='';return}
   let h='<p style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px">Daftar Temuan:</p>';
-  temuanList.forEach((t,i)=>{
+  temuanList.forEach(t=>{
     let bc=t.risiko==='Kritis'?'badge-kritis':t.risiko==='Mayor'?'badge-mayor':'badge-minor';
-    h+='<div class="item-box"><div class="head"><span><strong>Temuan #'+t.no+'</strong></span><span class="badge '+bc+'">'+t.risiko+'</span></div><div style="color:#666">'+t.kondisi.substring(0,80)+(t.kondisi.length>80?'...':'')+'</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="editTemuan('+i+')" style="padding:4px 10px;font-size:11px;background:#1565c0;color:white;border:none;border-radius:4px;cursor:pointer">✏️ Edit</button><button onclick="hapusTemuan('+i+')" style="padding:4px 10px;font-size:11px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">🗑️ Hapus</button></div></div>';
+    h+='<div class="item-box"><div class="head"><span><strong>Temuan #'+escapeHtml(t.no)+'</strong>'+byTxt(t)+'</span><span class="badge '+bc+'">'+escapeHtml(t.risiko)+'</span></div><div style="color:#666">'+escapeHtml(t.kondisi.substring(0,80))+(t.kondisi.length>80?'...':'')+'</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="editTemuan(\''+t._id+'\')" style="padding:4px 10px;font-size:11px;background:#1565c0;color:white;border:none;border-radius:4px;cursor:pointer">✏️ Edit</button><button onclick="hapusTemuan(\''+t._id+'\')" style="padding:4px 10px;font-size:11px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">🗑️ Hapus</button></div></div>';
   });
   c.innerHTML=h;
 }
 
 /* ---------- Helpers ---------- */
 function updateTanggalSOUI(){
-  let monthly=document.getElementById('jenisSO').value==='Monthly';
-  document.getElementById('rowTanggalSOSampai').style.display=monthly?'':'none';
-  document.getElementById('lblTanggalSO').textContent=monthly?'Tanggal SO (Dari)':'Tanggal SO';
-  let sampai=document.getElementById('tanggalSOSampai');
-  sampai.min=document.getElementById('tanggalSO').value||'';
+  let monthly=$('jenisSO').value==='Monthly';
+  $('rowTanggalSOSampai').style.display=monthly?'':'none';
+  $('lblTanggalSO').textContent=monthly?'Tanggal SO (Dari)':'Tanggal SO';
+  let sampai=$('tanggalSOSampai');
+  sampai.min=$('tanggalSO').value||'';
 }
 function fmtTanggalSO(d){
   if(d.jenisSO==='Monthly'&&d.tanggalSOSampai&&d.tanggalSOSampai!==d.tanggalSO){
@@ -431,13 +471,6 @@ function fmtTanggal(iso){
   let parts=iso.split('-');
   if(parts.length!==3)return iso;
   return parseInt(parts[2])+' '+bulan[parseInt(parts[1])-1]+' '+parts[0];
-}
-function fmtBulanTahun(iso){
-  if(!iso)return'-';
-  let bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  let parts=iso.split('-');
-  if(parts.length!==2)return iso;
-  return bulan[parseInt(parts[1])-1]+' '+parts[0];
 }
 function ratingColor(rating){
   if(rating==='Tidak Memuaskan')return'#c62828';
@@ -456,7 +489,7 @@ function getExecSummary(d){
   let color=ratingColor(rating);
   let main=getMainFindings();
   let mainText=main.length?joinWithDan(main.map(t=>t.kondisi)):null;
-  let lokasiText=lokasiList.length>0?lokasiList.join(', '):'-';
+  let lokasiText=lokasiList.length>0?lokasiNames().join(', '):'-';
   let p1='Pada periode '+d.periodeBulan+', telah dilaksanakan Stock Opname (SO) pada '+lokasiText+' dengan pengawasan dari Tim Pengawas SO. Kegiatan pengawasan dilakukan untuk memastikan pelaksanaan SO berjalan dengan lancar, tertib, dan sesuai dengan prosedur yang telah ditetapkan.';
   let p2='';
   if(rating==='Tidak Memuaskan'){
@@ -475,11 +508,11 @@ function joinWithDan(arr){
   return arr.slice(0,-1).join(', ')+' dan '+arr[arr.length-1];
 }
 function getAutoKonklusi(){
-  let rating=document.getElementById('overallRating').value;
+  let rating=$('overallRating').value;
   let periode=getPeriodeBulanValue();
   let lokasiCount=lokasiList.length;
   let pengawasCount=pengawasList.length;
-  let lokasiText=lokasiList.length>0?lokasiList.join(', '):null;
+  let lokasiText=lokasiList.length>0?lokasiNames().join(', '):null;
 
   let k=temuanList.filter(t=>t.risiko==='Kritis').length;
   let m=temuanList.filter(t=>t.risiko==='Mayor').length;
@@ -490,7 +523,6 @@ function getAutoKonklusi(){
   let kondisiCukup=hasilPengawasanList.filter(p=>p.kondisi==='Cukup').length;
   let kondisiKendala=hasilPengawasanList.filter(p=>p.kondisi==='Kendala').length;
 
-  /* Paragraf 1: ringkasan pelaksanaan */
   let p1='Berdasarkan hasil pengawasan Stock Opname yang telah dilaksanakan pada periode '+periode
     +(lokasiCount>0?' di '+lokasiCount+' lokasi gudang/depo yaitu '+lokasiText:' pada lokasi yang telah ditentukan')
     +(pengawasCount>0?', dengan melibatkan '+pengawasCount+' petugas pengawas':'')
@@ -505,7 +537,6 @@ function getAutoKonklusi(){
     p1+=' Dari '+hasilPengawasanList.length+' laporan hasil pengawasan yang tercatat, terdiri dari '+joinWithDan(kondisiParts)+'.';
   }
 
-  /* Paragraf 2: rekap temuan */
   let p2;
   if(totalTemuan===0){
     p2='Selama proses pengawasan berlangsung, tidak ditemukan permasalahan atau penyimpangan yang signifikan yang dapat mempengaruhi keakuratan maupun keandalan hasil Stock Opname.';
@@ -521,7 +552,6 @@ function getAutoKonklusi(){
       +' Seluruh temuan tersebut memerlukan tindak lanjut dan perbaikan sesuai dengan tingkat risikonya masing-masing agar tidak berulang pada periode SO berikutnya.';
   }
 
-  /* Paragraf 3: rating akhir & penutup */
   let p3;
   if(rating==='Tidak Memuaskan'){
     p3='Dengan mempertimbangkan seluruh hasil pengawasan tersebut, pelaksanaan Stock Opname pada periode '+periode+' ini dinilai Tidak Memuaskan. Diperlukan tindakan perbaikan segera dan pengawasan yang lebih ketat pada periode SO berikutnya untuk memastikan seluruh temuan telah ditindaklanjuti secara tuntas.';
@@ -534,20 +564,20 @@ function getAutoKonklusi(){
 
   return p1+'\n\n'+p2+'\n\n'+p3;
 }
-function autoIsiKonklusi(){document.getElementById('konklusi').value=getAutoKonklusi();renderPreview()}
+function autoIsiKonklusi(){$('konklusi').value=getAutoKonklusi();renderPreview()}
 
-/* ---------- Konklusi via AI (Gemini via Cloudflare Worker) ---------- */
+/* ---------- Konklusi via AI ---------- */
 function buildKonklusiPrompt(){
   let periode=getPeriodeBulanValue();
-  let rating=document.getElementById('overallRating').value;
-  let rekomendasi=document.getElementById('rekomendasi').value.trim();
+  let rating=$('overallRating').value;
+  let rekomendasi=$('rekomendasi').value.trim();
   let k=temuanList.filter(t=>t.risiko==='Kritis').length;
   let m=temuanList.filter(t=>t.risiko==='Mayor').length;
   let mn=temuanList.filter(t=>t.risiko==='Minor').length;
 
   let dataText='DATA LAPORAN STOCK OPNAME\n';
   dataText+='Periode: '+periode+'\n';
-  dataText+='Lokasi Gudang/Depo: '+(lokasiList.length>0?lokasiList.join(', '):'-')+'\n';
+  dataText+='Lokasi Gudang/Depo: '+(lokasiList.length>0?lokasiNames().join(', '):'-')+'\n';
   dataText+='Petugas Pengawas: '+(pengawasList.length>0?pengawasList.map(p=>p.nama+(p.id?' ('+p.id+')':'')).join(', '):'-')+'\n\n';
 
   dataText+='Hasil Pengawasan per Lokasi:\n';
@@ -569,7 +599,7 @@ function buildKonklusiPrompt(){
   dataText+='\nRekomendasi Petugas Pengawas: '+(rekomendasi||'-')+'\n';
   dataText+='Overall Rating: '+rating+'\n';
 
-  let level=(document.getElementById('levelElaborasiSO')||{}).value||'standar';
+  let level=($('levelElaborasiSO')||{}).value||'standar';
 
   return 'Anda adalah asisten penyusun laporan audit/pengawasan internal berbahasa Indonesia yang formal. '
     +'Berdasarkan data Laporan Stock Opname berikut, tulis ISI bagian konklusi laporan dengan format PERSIS seperti ini:\n'
@@ -588,8 +618,6 @@ function elaborasiInstruksiSO(level){
   return 'Gaya poin-poin: STANDAR — tiap poin ditulis sebagai kalimat lengkap dan deskriptif dengan konteks secukupnya, tidak terlalu telegram tapi juga tidak mengarang informasi baru.';
 }
 
-/* Cek struktur minimal: harus ada paragraf pembuka + minimal 1 baris poin "- ",
-   dan tidak terlihat terpotong di tengah kalimat (tidak diakhiri koneksi kata seperti "dan", "yang", "dengan", dst). */
 function validasiStrukturKonklusi(text){
   if(!text)return false;
   let blocks=parseKonklusiBlocks(text);
@@ -597,11 +625,10 @@ function validasiStrukturKonklusi(text){
   let adaBullets=blocks.some(b=>b.type==='bullets'&&b.items.length>0);
   let trimmed=text.trim();
   let kataSambungAkhir=/(dan|yang|dengan|serta|namun|karena|untuk|pada|di|ke|atau|akan|telah|sudah)\s*$/i.test(trimmed);
-  let tandaBacaAkhir=/[.!?]$/.test(trimmed)||adaBullets; // kalau ada bullet, baris terakhir boleh tanpa titik
+  let tandaBacaAkhir=/[.!?]$/.test(trimmed)||adaBullets;
   return adaParagraf&&adaBullets&&!kataSambungAkhir&&tandaBacaAkhir;
 }
 
-/* ---------- Pemanggil AI: timeout + retry cepat (pola sama dengan Generator Laporan Wawancara) ---------- */
 async function callAIWithTimeout(workerUrl,promptText,timeoutMs=20000){
   let lastErr;
   for(let attempt=1;attempt<=2;attempt++){
@@ -644,22 +671,20 @@ async function callAIWithTimeout(workerUrl,promptText,timeoutMs=20000){
 
 function stripKonklusiHeader(text){
   if(!text)return text;
-  // Buang baris pertama kalau isinya cuma kata "KONKLUSI" (dengan/tanpa nomor, titik dua, markdown #/**),
-  // jaga-jaga kalau AI tetap menuliskannya meski sudah dilarang di prompt.
   return text.replace(/^\s*[#*\s]*\d*\.?\s*konklusi\s*[:.]?\s*[#*]*\s*\n+/i,'').trim();
 }
 
 function buildRekomendasiPrompt(){
   let periode=getPeriodeBulanValue();
-  let rating=document.getElementById('overallRating').value;
+  let rating=$('overallRating').value;
   let k=temuanList.filter(t=>t.risiko==='Kritis').length;
   let m=temuanList.filter(t=>t.risiko==='Mayor').length;
   let mn=temuanList.filter(t=>t.risiko==='Minor').length;
 
   let dataText='DATA LAPORAN STOCK OPNAME\n';
-  dataText+='Jenis SO: '+document.getElementById('jenisSO').value+'\n';
+  dataText+='Jenis SO: '+$('jenisSO').value+'\n';
   dataText+='Periode: '+periode+'\n';
-  dataText+='Lokasi Gudang/Depo: '+(lokasiList.length>0?lokasiList.join(', '):'-')+'\n\n';
+  dataText+='Lokasi Gudang/Depo: '+(lokasiList.length>0?lokasiNames().join(', '):'-')+'\n\n';
   dataText+='Hasil Pengawasan per Lokasi:\n';
   if(hasilPengawasanList.length>0){
     hasilPengawasanList.forEach((p,i)=>{dataText+=(i+1)+'. '+p.lokasi+' ['+p.kondisi+']: '+p.hasil+'\n'});
@@ -670,7 +695,7 @@ function buildRekomendasiPrompt(){
   }else{dataText+='(tidak ada temuan)\n'}
   dataText+='\nOverall Rating: '+rating+'\n';
 
-  let level=(document.getElementById('levelElaborasiSO')||{}).value||'standar';
+  let level=($('levelElaborasiSO')||{}).value||'standar';
 
   return 'Anda adalah asisten penyusun laporan audit/pengawasan internal berbahasa Indonesia yang formal. '
     +'Berdasarkan data Laporan Stock Opname berikut, tulis ISI bagian REKOMENDASI PENGAWAS dengan format PERSIS seperti ini:\n'
@@ -689,19 +714,19 @@ function stripRekomendasiHeader(text){
 }
 
 async function generateRekomendasiAI(){
-  let btn=document.getElementById('btnAiRekomendasi');
-  let status=document.getElementById('aiRekomendasiStatus');
-  let providerInfo=document.getElementById('aiRekomendasiProvider');
+  let btn=$('btnAiRekomendasi');
+  let status=$('aiRekomendasiStatus');
+  let providerInfo=$('aiRekomendasiProvider');
   let workerUrl=HARDCODED_WORKER_URL;
   if(!workerUrl||workerUrl.indexOf('GANTI-DENGAN-URL-WORKER-ANDA')!==-1){
-    alert('URL Worker belum dikonfigurasi.\n\nDeveloper: isi konstanta HARDCODED_WORKER_URL di dalam kode dengan URL Cloudflare Worker Anda (lihat file gemini-proxy-worker.js untuk cara deploy-nya).');
+    alert('URL Worker belum dikonfigurasi.');
     return;
   }
   if(lokasiList.length===0&&hasilPengawasanList.length===0&&temuanList.length===0){
     alert('Isi dulu minimal Lokasi, Hasil Pengawasan, atau Temuan sebelum generate rekomendasi dengan AI.');
     return;
   }
-  if(document.getElementById('rekomendasi').value.trim()&&!confirm('Kolom Rekomendasi sudah terisi. Timpa dengan hasil AI?')){return}
+  if($('rekomendasi').value.trim()&&!confirm('Kolom Rekomendasi sudah terisi. Timpa dengan hasil AI?')){return}
   btn.disabled=true;btn.textContent='⏳ Memproses...';
   status.style.display='block';
   providerInfo.style.display='none';
@@ -711,7 +736,8 @@ async function generateRekomendasiAI(){
     let prompt=buildRekomendasiPrompt();
     let result=await callAIWithTimeout(workerUrl,prompt,22000);
     result.text=stripRekomendasiHeader(result.text);
-    document.getElementById('rekomendasi').value=result.text;
+    $('rekomendasi').value=result.text;
+    pushGen();
     let ket='ℹ️ Dihasilkan oleh: '+result.provider+' ('+result.modelUsed+')'+(result.elapsedMs?' — '+(result.elapsedMs/1000).toFixed(1)+' detik':'');
     if(result.provider==='workers-ai')ket+=' — model fallback (Gemini sedang tidak tersedia).';
     if(!/^[-•]\s+/m.test(result.text))ket+=' ⚠️ Format poin tidak terdeteksi — cek & edit manual, atau klik tombol AI sekali lagi.';
@@ -729,12 +755,12 @@ async function generateRekomendasiAI(){
 }
 
 async function generateKonklusiAI(){
-  let btn=document.getElementById('btnAiKonklusi');
-  let status=document.getElementById('aiKonklusiStatus');
-  let providerInfo=document.getElementById('aiKonklusiProvider');
+  let btn=$('btnAiKonklusi');
+  let status=$('aiKonklusiStatus');
+  let providerInfo=$('aiKonklusiProvider');
   let workerUrl=HARDCODED_WORKER_URL;
   if(!workerUrl||workerUrl.indexOf('GANTI-DENGAN-URL-WORKER-ANDA')!==-1){
-    alert('URL Worker belum dikonfigurasi.\n\nDeveloper: isi konstanta HARDCODED_WORKER_URL di dalam kode dengan URL Cloudflare Worker Anda (lihat file gemini-proxy-worker.js untuk cara deploy-nya).');
+    alert('URL Worker belum dikonfigurasi.');
     return;
   }
   if(lokasiList.length===0&&hasilPengawasanList.length===0&&temuanList.length===0){
@@ -751,7 +777,8 @@ async function generateKonklusiAI(){
     let result=await callAIWithTimeout(workerUrl,prompt,22000);
     result.text=stripKonklusiHeader(result.text);
 
-    document.getElementById('konklusi').value=result.text;
+    $('konklusi').value=result.text;
+    pushGen();
     let strukturOk=validasiStrukturKonklusi(result.text);
     let ket='ℹ️ Dihasilkan oleh: '+result.provider+' ('+result.modelUsed+')'+(result.elapsedMs?' — '+(result.elapsedMs/1000).toFixed(1)+' detik':'');
     if(result.provider==='workers-ai')ket+=' — model fallback (Gemini sedang tidak tersedia).';
@@ -761,7 +788,7 @@ async function generateKonklusiAI(){
     renderPreview();
   }catch(err){
     console.error(err);
-    alert('❌ Gagal generate konklusi lewat Worker.\n\nError: '+err.message+'\n\nCek kembali apakah Worker sudah di-deploy, secret GEMINI_API_KEY sudah diset, koneksi internet, dan kuota free tier Anda. Anda tetap bisa tulis konklusi secara manual.');
+    alert('❌ Gagal generate konklusi lewat Worker.\n\nError: '+err.message+'\n\nCek kembali apakah Worker sudah di-deploy, koneksi internet, dan kuota free tier Anda. Anda tetap bisa tulis konklusi secara manual.');
   }finally{
     btn.disabled=false;btn.textContent='🤖 Generate dengan AI';
     status.style.display='none';
@@ -772,7 +799,7 @@ async function generateKonklusiAI(){
 
 /* ---------- Rapikan EYD dengan AI ---------- */
 const eydBackup={};
-function escapeHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escapeHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function buildEydPrompt(teks,mode,konteks){
   let p='Anda adalah editor bahasa Indonesia untuk laporan audit/pengawasan internal Stock Opname. ';
   if(mode==='eyd'){
@@ -802,16 +829,16 @@ function bersihkanHasilEyd(t){
   return t;
 }
 async function rapikanEYD(fieldId,btnId){
-  let el=document.getElementById(fieldId),btn=document.getElementById(btnId);
-  let undoBtn=document.getElementById(btnId+'Undo'),status=document.getElementById(btnId+'Status');
+  let el=$(fieldId),btn=$(btnId);
+  let undoBtn=$(btnId+'Undo'),status=$(btnId+'Status');
   let teks=el.value.trim();
   if(!teks){alert('Tulis dulu teksnya, baru dirapikan dengan AI.');return}
   if(!HARDCODED_WORKER_URL||HARDCODED_WORKER_URL.indexOf('GANTI-DENGAN-URL-WORKER-ANDA')!==-1){alert('URL Worker belum dikonfigurasi.');return}
   let label=btn.textContent;
-  let mode=document.getElementById(btnId+'Mode').value;
+  let mode=$(btnId+'Mode').value;
   let konteks=(fieldId==='hpHasil')
-    ?('Hasil pengawasan di lokasi '+(document.getElementById('hpLokasi').value.trim()||'-')+', kondisi lapangan: '+document.getElementById('hpKondisi').value)
-    :('Temuan tingkat risiko '+document.getElementById('risikoTemuan').value);
+    ?('Hasil pengawasan di lokasi '+($('hpLokasi').value.trim()||'-')+', kondisi lapangan: '+$('hpKondisi').value)
+    :('Temuan tingkat risiko '+$('risikoTemuan').value);
   btn.disabled=true;btn.textContent='⏳ Memproses...';status.textContent=(mode==='eyd'?'✨ AI sedang merapikan teks sesuai EYD...':'✨ AI sedang merapikan dan mengelaborasi teks...');status.style.display='block';
   try{
     let result=await callAIWithTimeout(HARDCODED_WORKER_URL,buildEydPrompt(teks,mode,konteks),mode==='eyd'?22000:30000);
@@ -828,20 +855,19 @@ async function rapikanEYD(fieldId,btnId){
   }
 }
 function urungkanEYD(fieldId,btnId){
-  let el=document.getElementById(fieldId);
+  let el=$(fieldId);
   if(eydBackup[fieldId]!==undefined){el.value=eydBackup[fieldId];delete eydBackup[fieldId]}
-  document.getElementById(btnId+'Undo').style.display='none';
+  $(btnId+'Undo').style.display='none';
 }
 [['hpHasil','btnEydHP'],['kondisiTemuan','btnEydTemuan']].forEach(([f,b])=>{
-  document.getElementById(f).addEventListener('input',()=>{
-    // jika user mengetik manual setelah AI, tombol urungkan disembunyikan agar tidak menimpa ketikan
-    document.getElementById(b+'Undo').style.display='none';delete eydBackup[f];
+  $(f).addEventListener('input',()=>{
+    $(b+'Undo').style.display='none';delete eydBackup[f];
   });
 });
 
-/* ---------- Lampiran Foto ---------- */
-let lampiranList=[]; // {dataUrl,w,h,caption}
-function kompresFoto(file,maxSide=1280,quality=0.75){
+/* ---------- Lampiran Foto (tersinkron) ---------- */
+let lampiranList=[]; // {_id,dataUrl,w,h,caption,ord,by}
+function kompresFoto(file,maxSide=800,quality=0.65){
   return new Promise((resolve,reject)=>{
     let reader=new FileReader();
     reader.onerror=()=>reject(new Error('Gagal membaca file '+file.name));
@@ -849,13 +875,19 @@ function kompresFoto(file,maxSide=1280,quality=0.75){
       let img=new Image();
       img.onerror=()=>reject(new Error(file.name+' bukan gambar yang valid'));
       img.onload=()=>{
-        let w=img.naturalWidth,h=img.naturalHeight,r=Math.min(1,maxSide/Math.max(w,h));
-        let cw=Math.round(w*r),ch=Math.round(h*r);
-        let c=document.createElement('canvas');c.width=cw;c.height=ch;
-        let ctx=c.getContext('2d');
-        ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);
-        ctx.drawImage(img,0,0,cw,ch);
-        resolve({dataUrl:c.toDataURL('image/jpeg',quality),w:cw,h:ch});
+        function render(side,q){
+          let w=img.naturalWidth,h=img.naturalHeight,r=Math.min(1,side/Math.max(w,h));
+          let cw=Math.round(w*r),ch=Math.round(h*r);
+          let c=document.createElement('canvas');c.width=cw;c.height=ch;
+          let ctx=c.getContext('2d');
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);
+          ctx.drawImage(img,0,0,cw,ch);
+          return {dataUrl:c.toDataURL('image/jpeg',q),w:cw,h:ch};
+        }
+        let res=render(maxSide,quality);
+        // batasi ~250KB (base64) supaya aman dikirim ke server
+        if(res.dataUrl.length>250000)res=render(640,0.5);
+        resolve(res);
       };
       img.src=e.target.result;
     };
@@ -865,56 +897,105 @@ function kompresFoto(file,maxSide=1280,quality=0.75){
 async function handleLampiranUpload(event){
   let files=Array.from(event.target.files||[]);
   if(!files.length)return;
-  let st=document.getElementById('lampiranStatus');
+  let st=$('lampiranStatus');
   st.style.display='block';
-  let ok=0,gagal=[];
+  let ok=0,gagal=[],base=Date.now();
   for(let i=0;i<files.length;i++){
     st.textContent='⏳ Memproses foto '+(i+1)+' dari '+files.length+'...';
     try{
       let f=await kompresFoto(files[i]);
-      lampiranList.push({dataUrl:f.dataUrl,w:f.w,h:f.h,caption:''});ok++;
+      let it={_id:uid(),dataUrl:f.dataUrl,w:f.w,h:f.h,caption:'',ord:base+i,by:ME};
+      lampiranList.push(it);
+      pushFoto(it,ok*300);
+      ok++;
     }catch(err){gagal.push(err.message)}
   }
   event.target.value='';
   st.textContent='✅ '+ok+' foto ditambahkan.'+(gagal.length?' ⚠️ Gagal: '+gagal.join('; '):'');
-  renderDaftarLampiran();renderPreview();
+  sortLampiran();renderDaftarLampiran();renderPreview();
 }
+function sortLampiran(){lampiranList.sort((a,b)=>(a.ord-b.ord)||(a._id<b._id?-1:1))}
+function fotoValid(){return lampiranList.filter(f=>f.dataUrl)}
 function renderDaftarLampiran(){
-  let c=document.getElementById('daftarLampiran');
+  let c=$('daftarLampiran');
   if(lampiranList.length===0){c.innerHTML='';return}
   let h='<p style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px">Daftar Lampiran ('+lampiranList.length+' foto):</p>';
   lampiranList.forEach((f,i)=>{
-    h+='<div class="foto-item"><div class="no">'+(i+1)+'</div><img src="'+f.dataUrl+'" alt="Foto '+(i+1)+'">'
-      +'<div class="body"><textarea rows="3" placeholder="Keterangan foto '+(i+1)+'..." oninput="ubahKeteranganFoto('+i+',this.value)">'+escapeHtml(f.caption)+'</textarea>'
-      +'<div class="foto-actions"><button type="button" onclick="geserFoto('+i+',-1)"'+(i===0?' disabled':'')+'>⬆️</button><button type="button" onclick="geserFoto('+i+',1)"'+(i===lampiranList.length-1?' disabled':'')+'>⬇️</button><button type="button" class="del" onclick="hapusFoto('+i+')">🗑️ Hapus</button></div></div></div>';
+    h+='<div class="foto-item"><div class="no">'+(i+1)+'</div>'
+      +(f.dataUrl?'<img src="'+f.dataUrl+'" alt="Foto '+(i+1)+'">':'<div class="ph">⏳ foto sedang dimuat…</div>')
+      +'<div class="body"><textarea class="cap-ta" rows="3" placeholder="Keterangan foto '+(i+1)+'..." oninput="ubahKeteranganFoto(\''+f._id+'\',this.value)">'+escapeHtml(f.caption)+'</textarea>'
+      +'<div class="foto-actions"><button type="button" onclick="geserFoto(\''+f._id+'\',-1)"'+(i===0?' disabled':'')+'>⬆️</button><button type="button" onclick="geserFoto(\''+f._id+'\',1)"'+(i===lampiranList.length-1?' disabled':'')+'>⬇️</button><button type="button" class="del" onclick="hapusFoto(\''+f._id+'\')">🗑️ Hapus</button>'+byTxt(f)+'</div></div></div>';
   });
   c.innerHTML=h;
 }
-function ubahKeteranganFoto(i,v){lampiranList[i].caption=v;renderPreview()}
-function geserFoto(i,d){
-  let j=i+d;if(j<0||j>=lampiranList.length)return;
-  [lampiranList[i],lampiranList[j]]=[lampiranList[j],lampiranList[i]];
+function ubahKeteranganFoto(id,v){
+  let f=lampiranList.find(a=>a._id===id);if(!f)return;
+  f.caption=v;
+  pushKey('fom:'+id,{cap:f.caption,ord:f.ord,by:ME},700);
+  renderPreview();
+}
+function geserFoto(id,d){
+  let i=lampiranList.findIndex(a=>a._id===id),j=i+d;
+  if(i<0||j<0||j>=lampiranList.length)return;
+  let a=lampiranList[i],b=lampiranList[j];
+  let t=a.ord;a.ord=b.ord;b.ord=t;
+  pushKey('fom:'+a._id,{cap:a.caption,ord:a.ord,by:a.by},100);
+  pushKey('fom:'+b._id,{cap:b.caption,ord:b.ord,by:b.by},100);
+  sortLampiran();renderDaftarLampiran();renderPreview();
+}
+function hapusFoto(id){
+  let i=lampiranList.findIndex(a=>a._id===id);if(i<0)return;
+  if(!confirm('Hapus foto nomor '+(i+1)+'?'))return;
+  lampiranList.splice(i,1);
+  pushKey('fot:'+id,null,0);pushKey('fom:'+id,null,0);
   renderDaftarLampiran();renderPreview();
 }
-function hapusFoto(i){
-  if(!confirm('Hapus foto nomor '+(i+1)+'?'))return;
-  lampiranList.splice(i,1);renderDaftarLampiran();renderPreview();
+function pushFoto(f,delay){
+  pushKey('fot:'+f._id,{dataUrl:f.dataUrl,w:f.w,h:f.h},delay||0);
+  pushKey('fom:'+f._id,{cap:f.caption,ord:f.ord,by:f.by},delay||0);
 }
+
+/* ---------- Data umum (blok tunggal) ---------- */
+const GEN_FIELDS=['jenisSO','tanggalSO','tanggalSOSampai','tanggalLaporan','overallRating','rekomendasi','konklusi','levelElaborasiSO'];
+function getGeneral(){
+  return{
+    jenisSO:$('jenisSO').value,
+    tanggalSO:$('tanggalSO').value,
+    tanggalSOSampai:$('tanggalSOSampai').value,
+    tanggalLaporan:$('tanggalLaporan').value,
+    overallRating:$('overallRating').value,
+    rekomendasi:$('rekomendasi').value,
+    konklusi:$('konklusi').value,
+    level:$('levelElaborasiSO').value,
+    pm:mpSelectedMonth,py:mpSelectedYear,pt:$('periodeBulanTahun').value,
+    by:ME
+  };
+}
+function setGeneral(g){
+  const S=(id,v)=>{$(id).value=(v==null?'':v)};
+  S('jenisSO',g.jenisSO||'Monthly');S('tanggalSO',g.tanggalSO);S('tanggalSOSampai',g.tanggalSOSampai);
+  S('tanggalLaporan',g.tanggalLaporan);S('overallRating',g.overallRating||'Memuaskan');
+  S('rekomendasi',g.rekomendasi);S('konklusi',g.konklusi);S('levelElaborasiSO',g.level||'standar');
+  mpSelectedMonth=(g.pm!=null?g.pm:null);mpSelectedYear=(g.py!=null?g.py:null);
+  S('periodeBulanTahun',g.pt);
+  updateTanggalSOUI();
+}
+function pushGen(){pushKey('_gen',getGeneral(),800)}
 
 function getData(){
   return{
-    jenisSO:document.getElementById('jenisSO').value,
-    tanggalSO:document.getElementById('tanggalSO').value,
-    tanggalSOSampai:(document.getElementById('jenisSO').value==='Monthly'?document.getElementById('tanggalSOSampai').value:''),
+    jenisSO:$('jenisSO').value,
+    tanggalSO:$('tanggalSO').value,
+    tanggalSOSampai:($('jenisSO').value==='Monthly'?$('tanggalSOSampai').value:''),
     periodeBulan:getPeriodeBulanValue(),
-    tanggalLaporan:document.getElementById('tanggalLaporan').value,
-    overallRating:document.getElementById('overallRating').value,
-    rekomendasi:(rekomendasiSedangDiproses&&!document.getElementById('rekomendasi').value)
+    tanggalLaporan:$('tanggalLaporan').value,
+    overallRating:$('overallRating').value,
+    rekomendasi:(rekomendasiSedangDiproses&&!$('rekomendasi').value)
       ?'⏳ AI sedang menyusun rekomendasi, mohon tunggu sebentar... (teks ini hanya tampilan sementara, belum tersimpan)'
-      :(document.getElementById('rekomendasi').value||'-'),
-  konklusi:(konklusiSedangDiproses&&!document.getElementById('konklusi').value)
+      :($('rekomendasi').value||'-'),
+  konklusi:(konklusiSedangDiproses&&!$('konklusi').value)
     ?'⏳ AI sedang menyusun konklusi, mohon tunggu sebentar... (teks ini hanya tampilan sementara, belum tersimpan)'
-    :(document.getElementById('konklusi').value||getAutoKonklusi())
+    :($('konklusi').value||getAutoKonklusi())
   };
 }
 
@@ -936,23 +1017,25 @@ const PERNYATAAN_TEXT='Menyatakan bahwa proses pengawasan dilakukan secara indep
 function renderPreview(){
   let d=getData();
   if(lokasiList.length===0&&mpSelectedMonth===null&&temuanList.length===0&&hasilPengawasanList.length===0&&lampiranList.length===0){
-    document.getElementById('previewContent').innerHTML='<p class="empty-msg">Preview akan muncul setelah Anda mengisi data.</p>';return;
+    $('previewContent').innerHTML='<p class="empty-msg">Preview akan muncul setelah Anda mengisi data.</p>';return;
   }
   let summary=getExecSummary(d);
   let logo=logoDataUrl?'<img src="'+logoDataUrl+'" style="max-width:80px;max-height:80px;object-fit:contain" alt="Logo">':'<div style="width:60px;height:60px;background:#e8eaf6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1a237e;font-size:22px;margin:0 auto">🏢</div>';
+  const e=escapeHtml;
 
   let lokasiHtml=lokasiList.length>0
-    ?'<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><tr>'+lokasiList.map(l=>'<td style="border:1px solid #ccc;padding:8px;text-align:center;background:#f8f9fa">'+l+'</td>').join('')+'</tr></table>'
+    ?'<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><tr>'+lokasiList.map(l=>'<td style="border:1px solid #ccc;padding:8px;text-align:center;background:#f8f9fa">'+e(l.v)+'</td>').join('')+'</tr></table>'
     :'<p class="empty-msg">Belum ada lokasi.</p>';
 
-  let pengawasHtml=pengawasList.length>0
+  let pengawasTbl=pengawasList.length>0
     ?'<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><tr><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">No</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Nama</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">ID Number</th></tr>'
-      +pengawasList.map((p,i)=>'<tr><td style="border:1px solid #ccc;padding:8px">'+(i+1)+'</td><td style="border:1px solid #ccc;padding:8px">'+p.nama+'</td><td style="border:1px solid #ccc;padding:8px">'+(p.id||'-')+'</td></tr>').join('')+'</table>'
-    :'<p class="empty-msg">Belum ada petugas pengawas.</p>';
+      +pengawasList.map((p,i)=>'<tr><td style="border:1px solid #ccc;padding:8px">'+(i+1)+'</td><td style="border:1px solid #ccc;padding:8px">'+e(p.nama)+'</td><td style="border:1px solid #ccc;padding:8px">'+e(p.id||'-')+'</td></tr>').join('')+'</table>'
+    :'';
+  let pengawasHtml=pengawasTbl||'<p class="empty-msg">Belum ada petugas pengawas.</p>';
 
   let hpHtml=hasilPengawasanList.length>0
     ?'<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><tr><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Lokasi</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Tanggal</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Kondisi</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Hasil Pengawasan</th></tr>'
-      +hasilPengawasanList.map(p=>'<tr><td style="border:1px solid #ccc;padding:8px">'+p.lokasi+'</td><td style="border:1px solid #ccc;padding:8px">'+fmtTanggal(p.tanggal)+'</td><td style="border:1px solid #ccc;padding:8px">'+p.kondisi+'</td><td style="border:1px solid #ccc;padding:8px">'+p.hasil+'</td></tr>').join('')+'</table>'
+      +hasilPengawasanList.map(p=>'<tr><td style="border:1px solid #ccc;padding:8px">'+e(p.lokasi)+'</td><td style="border:1px solid #ccc;padding:8px">'+fmtTanggal(p.tanggal)+'</td><td style="border:1px solid #ccc;padding:8px">'+e(p.kondisi)+'</td><td style="border:1px solid #ccc;padding:8px">'+e(p.hasil)+'</td></tr>').join('')+'</table>'
     :'<p class="empty-msg">Belum ada hasil pengawasan.</p>';
 
   let temuanHtml='';
@@ -962,79 +1045,76 @@ function renderPreview(){
     temuanList.forEach(t=>{
       let c=t.risiko==='Kritis'?'#c62828':t.risiko==='Mayor'?'#ef6c00':'#f9a825';
       temuanHtml+='<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px">'
-        +'<tr><th colspan="2" style="background:'+c+';color:white;padding:8px 10px;text-align:left;border:1px solid '+c+'">Temuan #'+t.no+' — Risiko: '+t.risiko+'</th></tr>'
-        +'<tr><td style="width:20%;background:#f1f3f9;font-weight:bold;padding:8px 10px;border:1px solid #ccc;vertical-align:top">Kondisi</td><td style="padding:8px 10px;border:1px solid #ccc">'+t.kondisi+'</td></tr>'
+        +'<tr><th colspan="2" style="background:'+c+';color:white;padding:8px 10px;text-align:left;border:1px solid '+c+'">Temuan #'+e(t.no)+' — Risiko: '+e(t.risiko)+'</th></tr>'
+        +'<tr><td style="width:20%;background:#f1f3f9;font-weight:bold;padding:8px 10px;border:1px solid #ccc;vertical-align:top">Kondisi</td><td style="padding:8px 10px;border:1px solid #ccc">'+e(t.kondisi)+'</td></tr>'
         +'</table>';
     });
   }
 
-  let pengawasNamesHtml=pengawasList.length>0
-    ?'<table style="width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 20px 0"><tr><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">No</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Nama</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">ID Number</th></tr>'
-      +pengawasList.map((p,i)=>'<tr><td style="border:1px solid #ccc;padding:8px">'+(i+1)+'</td><td style="border:1px solid #ccc;padding:8px">'+p.nama+'</td><td style="border:1px solid #ccc;padding:8px">'+(p.id||'-')+'</td></tr>').join('')+'</table>'
-    :'';
+  let pengawasNamesHtml=pengawasTbl?pengawasTbl.replace('margin-bottom:16px','margin:10px 0 20px 0'):'';
 
   let ttdHtml=pengawasList.length>0
-    ?'<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:16px">'+pengawasList.map(p=>'<div style="text-align:center;min-width:170px;margin-bottom:16px"><br><br>_________________________<br><strong>'+p.nama+'</strong>'+(p.id?' ('+p.id+')':'')+'<br><span style="font-size:11px;color:#666">Petugas Pengawas</span></div>').join('')+'</div>'
+    ?'<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:16px">'+pengawasList.map(p=>'<div style="text-align:center;min-width:170px;margin-bottom:16px"><br><br>_________________________<br><strong>'+e(p.nama)+'</strong>'+(p.id?' ('+e(p.id)+')':'')+'<br><span style="font-size:11px;color:#666">Petugas Pengawas</span></div>').join('')+'</div>'
     :'<p class="empty-msg">Belum ada petugas pengawas untuk tanda tangan.</p>';
 
   function blocksToHtml(text){return parseKonklusiBlocks(text).map(blk=>{
     if(blk.type==='bullets'){
-      return '<ul style="margin:0 0 10px 22px;padding:0">'+blk.items.map(it=>'<li style="margin-bottom:4px">'+it+'</li>').join('')+'</ul>';
+      return '<ul style="margin:0 0 10px 22px;padding:0">'+blk.items.map(it=>'<li style="margin-bottom:4px">'+e(it)+'</li>').join('')+'</ul>';
     }
-    return '<p style="margin:0 0 10px 0">'+blk.content+'</p>';
+    return '<p style="margin:0 0 10px 0">'+e(blk.content)+'</p>';
   }).join('')}
   let rekomendasiHtml=blocksToHtml(d.rekomendasi)||'<p style="margin:0">-</p>';
-  let konklusiHtml=parseKonklusiBlocks(d.konklusi).map(blk=>{
-    if(blk.type==='bullets'){
-      return '<ul style="margin:0 0 10px 22px;padding:0">'+blk.items.map(it=>'<li style="margin-bottom:4px">'+it+'</li>').join('')+'</ul>';
-    }
-    return '<p style="margin:0 0 10px 0">'+blk.content+'</p>';
-  }).join('');
-  if(!konklusiHtml)konklusiHtml='<p style="margin:0">-</p>';
+  let konklusiHtml=blocksToHtml(d.konklusi)||'<p style="margin:0">-</p>';
 
   let lampiranHtml='';
-  if(lampiranList.length>0){
+  let fv=lampiranList;
+  if(fv.length>0){
     lampiranHtml='<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:28px 0 12px 0">LAMPIRAN FOTO</div>'
-      +lampiranList.map((f,i)=>'<div style="text-align:center;margin-bottom:18px;page-break-inside:avoid"><img src="'+f.dataUrl+'" style="max-width:100%;max-height:340px;border:1px solid #ccc" alt="Foto '+(i+1)+'"><div style="font-size:12px;margin-top:6px"><strong>Foto '+(i+1)+'.</strong> '+(f.caption.trim()?escapeHtml(f.caption).replace(/\n/g,'<br>'):'<span style="color:#999;font-style:italic">(tanpa keterangan)</span>')+'</div></div>').join('');
+      +fv.map((f,i)=>'<div style="text-align:center;margin-bottom:18px;page-break-inside:avoid">'+(f.dataUrl?'<img src="'+f.dataUrl+'" style="max-width:100%;max-height:340px;border:1px solid #ccc" alt="Foto '+(i+1)+'">':'<div style="color:#999;font-style:italic;padding:20px">⏳ foto sedang dimuat…</div>')+'<div style="font-size:12px;margin-top:6px"><strong>Foto '+(i+1)+'.</strong> '+(f.caption.trim()?e(f.caption).replace(/\n/g,'<br>'):'<span style="color:#999;font-style:italic">(tanpa keterangan)</span>')+'</div></div>').join('');
   }
+  let H='font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0';
   let html='<div style="font-family:Segoe UI,sans-serif">'
     +'<div style="text-align:center;margin-bottom:16px">'+logo+'</div>'
     +'<div style="text-align:center;margin:8px 0 24px 0">'
     +'<div style="font-size:17px;font-weight:700;color:#333">Laporan Pengawas Stock Opname</div>'
-    +'<div style="font-size:14px;font-weight:600;color:#333;margin-top:8px">Periode: '+d.periodeBulan+'</div>'
+    +'<div style="font-size:14px;font-weight:600;color:#333;margin-top:8px">Periode: '+e(d.periodeBulan)+'</div>'
     +'</div>'
     +'<hr style="border:none;border-top:1px solid #333;margin-bottom:24px">'
     +'<table style="width:100%;font-size:13px;border-collapse:collapse;margin-bottom:16px">'
-    +'<tr style="border-bottom:1px solid #ddd"><td style="padding:6px 0;width:180px;font-weight:bold;color:#1a237e">Jenis SO</td><td style="padding:6px 0">: '+d.jenisSO+'</td></tr>'
+    +'<tr style="border-bottom:1px solid #ddd"><td style="padding:6px 0;width:180px;font-weight:bold;color:#1a237e">Jenis SO</td><td style="padding:6px 0">: '+e(d.jenisSO)+'</td></tr>'
     +'<tr style="border-bottom:1px solid #ddd"><td style="padding:6px 0;font-weight:bold;color:#1a237e">Tanggal SO</td><td style="padding:6px 0">: '+fmtTanggalSO(d)+'</td></tr>'
     +'<tr style="border-bottom:1px solid #ddd"><td style="padding:6px 0;font-weight:bold;color:#1a237e">Tanggal Laporan</td><td style="padding:6px 0">: '+fmtTanggal(d.tanggalLaporan)+'</td></tr>'
     +'</table>'
     +'<p style="margin:0 0 6px 0;font-weight:bold;color:#1a237e">Lokasi Gudang / Depo</p>'+lokasiHtml
     +'<p style="margin:0 0 6px 0;font-weight:bold;color:#1a237e">Petugas Pengawas</p>'+pengawasHtml
-    +'<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0">1. EXECUTIVE SUMMARY</div>'
-    +'<p style="margin:0 0 8px 0">'+summary.p1+'</p><p style="margin:0 0 8px 0">'+summary.p2+'</p>'
-    +'<p style="margin:0"><strong>Overall Rating:</strong> <span style="background:#fff9c4;color:'+summary.color+';padding:2px 8px;font-weight:bold">'+summary.rating+'</span></p>'
-    +'<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0">2. HASIL PENGAWASAN</div>'+hpHtml
-    +'<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0">3. TEMUAN / FINDINGS</div>'+temuanHtml
-    +'<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0">4. REKOMENDASI PENGAWAS</div>'+rekomendasiHtml
-    +'<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0">5. KONKLUSI</div>'+konklusiHtml
+    +'<div style="'+H+'">1. EXECUTIVE SUMMARY</div>'
+    +'<p style="margin:0 0 8px 0">'+e(summary.p1)+'</p><p style="margin:0 0 8px 0">'+e(summary.p2)+'</p>'
+    +'<p style="margin:0"><strong>Overall Rating:</strong> <span style="background:#fff9c4;color:'+summary.color+';padding:2px 8px;font-weight:bold">'+e(summary.rating)+'</span></p>'
+    +'<div style="'+H+'">2. HASIL PENGAWASAN</div>'+hpHtml
+    +'<div style="'+H+'">3. TEMUAN / FINDINGS</div>'+temuanHtml
+    +'<div style="'+H+'">4. REKOMENDASI PENGAWAS</div>'+rekomendasiHtml
+    +'<div style="'+H+'">5. KONKLUSI</div>'+konklusiHtml
     +'<p style="margin:16px 0 0 0;font-weight:bold;color:#1a237e">Daftar Petugas Pengawas</p>'+pengawasNamesHtml
-    +'<div style="font-size:14px;font-weight:bold;color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:4px;margin:20px 0 10px 0">PERNYATAAN</div><p style="margin:0;font-style:italic">'+PERNYATAAN_TEXT+'</p>'
+    +'<div style="'+H+'">PERNYATAAN</div><p style="margin:0;font-style:italic">'+PERNYATAAN_TEXT+'</p>'
     +ttdHtml
     +lampiranHtml
     +'</div>';
-  document.getElementById('previewContent').innerHTML=html;
+  $('previewContent').innerHTML=html;
 }
 
 /* ---------- DOCX Generation ---------- */
+function dataUrlToArrayBuffer(dataUrl){
+  let base64=dataUrl.split(',')[1];
+  return base64ToArrayBuffer(base64);
+}
 async function generateDOCX(){
  try{
   if(konklusiSedangDiproses){
-    alert('⏳ AI masih menyusun Konklusi. Tunggu sampai proses selesai (tombol "Generate dengan AI" tidak lagi berputar) sebelum generate .docx, supaya teks yang tersimpan bukan teks placeholder sementara.');
+    alert('⏳ AI masih menyusun Konklusi. Tunggu sampai proses selesai sebelum generate .docx.');
     return;
   }
   if(rekomendasiSedangDiproses){
-    alert('⏳ AI masih menyusun Rekomendasi. Tunggu sampai proses selesai sebelum generate .docx, supaya teks yang tersimpan bukan teks placeholder sementara.');
+    alert('⏳ AI masih menyusun Rekomendasi. Tunggu sampai proses selesai sebelum generate .docx.');
     return;
   }
   let d=getData();
@@ -1047,7 +1127,6 @@ async function generateDOCX(){
 
   let children=[];
 
-  // Header: logo centered only, no confidentiality label
   if(logoArrayBuffer){
     let imgType='png';
     if(logoMimeType){
@@ -1062,7 +1141,6 @@ async function generateDOCX(){
   children.push(new Paragraph({children:[new TextRun({text:'Periode: '+d.periodeBulan,bold:true,size:24,color:'333333'})],alignment:AlignmentType.CENTER,spacing:{after:300}}));
   children.push(new Paragraph({border:{bottom:{color:'333333',space:1,style:'single',size:6}},spacing:{after:300}}));
 
-  // Info table
   children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[
     new TableRow({children:[cc('Jenis SO',{bold:true,width:30}),cc(d.jenisSO,{width:70})]}),
     new TableRow({children:[cc('Tanggal SO',{bold:true,width:30}),cc(fmtTanggalSO(d),{width:70})]}),
@@ -1070,16 +1148,14 @@ async function generateDOCX(){
   ]}));
   children.push(new Paragraph({spacing:{before:200}}));
 
-  // Lokasi Gudang/Depo — horizontal
   children.push(new Paragraph({children:[new TextRun({text:'Lokasi Gudang / Depo',bold:true,color:'1A237E',size:fontSize})],spacing:{before:200,after:100}}));
   if(lokasiList.length>0){
     let w=Math.floor(100/lokasiList.length);
-    children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:lokasiList.map(l=>cc(l,{width:w,align:AlignmentType.CENTER}))})]}));
+    children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:lokasiNames().map(l=>cc(l,{width:w,align:AlignmentType.CENTER}))})]}));
   }else{
     children.push(new Paragraph({text:'-',size:fontSize}));
   }
 
-  // Petugas Pengawas
   children.push(new Paragraph({children:[new TextRun({text:'Petugas Pengawas',bold:true,color:'1A237E',size:fontSize})],spacing:{before:300,after:100}}));
   if(pengawasList.length>0){
     let pr=[new TableRow({children:[cc('No',{bold:true,color:'FFFFFF',fill:'1A237E',width:10}),cc('Nama',{bold:true,color:'FFFFFF',fill:'1A237E',width:50}),cc('ID Number',{bold:true,color:'FFFFFF',fill:'1A237E',width:40})]})];
@@ -1089,13 +1165,11 @@ async function generateDOCX(){
     children.push(new Paragraph({text:'-',size:fontSize}));
   }
 
-  // 1. Executive Summary
   children.push(new Paragraph({text:'1. EXECUTIVE SUMMARY',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   children.push(new Paragraph({text:summary.p1,size:fontSize,spacing:{after:100}}));
   children.push(new Paragraph({text:summary.p2,size:fontSize,spacing:{after:100}}));
   children.push(new Paragraph({children:[new TextRun({text:'Overall Rating: ',bold:true,size:fontSize}),new TextRun({text:summary.rating,bold:true,size:fontSize,color:summary.color.replace('#','')})]}));
 
-  // 2. Hasil Pengawasan
   children.push(new Paragraph({text:'2. HASIL PENGAWASAN',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   if(hasilPengawasanList.length>0){
     let hr=[new TableRow({children:[cc('Lokasi',{bold:true,color:'FFFFFF',fill:'1A237E',width:25}),cc('Tanggal',{bold:true,color:'FFFFFF',fill:'1A237E',width:15}),cc('Kondisi',{bold:true,color:'FFFFFF',fill:'1A237E',width:15}),cc('Hasil Pengawasan',{bold:true,color:'FFFFFF',fill:'1A237E',width:45})]})];
@@ -1105,7 +1179,6 @@ async function generateDOCX(){
     children.push(new Paragraph({text:'Belum ada data hasil pengawasan.',size:fontSize,italics:true}));
   }
 
-  // 3. Temuan
   children.push(new Paragraph({text:'3. TEMUAN / FINDINGS',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   if(temuanList.length===0){
     children.push(new Paragraph({text:'Tidak ditemukan temuan yang signifikan selama pelaksanaan pengawasan Stock Opname.',size:fontSize}));
@@ -1121,7 +1194,6 @@ async function generateDOCX(){
     });
   }
 
-  // 4. Rekomendasi
   children.push(new Paragraph({text:'4. REKOMENDASI PENGAWAS',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   let rekBlocks=parseKonklusiBlocks(d.rekomendasi);
   if(rekBlocks.length===0){
@@ -1139,7 +1211,6 @@ async function generateDOCX(){
     });
   }
 
-  // 5. Konklusi: paragraf pembuka + poin-poin (bullet)
   children.push(new Paragraph({text:'5. KONKLUSI',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   let konklusiBlocks=parseKonklusiBlocks(d.konklusi);
   if(konklusiBlocks.length===0){
@@ -1157,7 +1228,6 @@ async function generateDOCX(){
     });
   }
 
-  // Daftar Petugas Pengawas (again, below konklusi)
   children.push(new Paragraph({children:[new TextRun({text:'Daftar Petugas Pengawas',bold:true,color:'1A237E',size:fontSize})],spacing:{before:300,after:100}}));
   if(pengawasList.length>0){
     let pr2=[new TableRow({children:[cc('No',{bold:true,color:'FFFFFF',fill:'1A237E',width:10}),cc('Nama',{bold:true,color:'FFFFFF',fill:'1A237E',width:50}),cc('ID Number',{bold:true,color:'FFFFFF',fill:'1A237E',width:40})]})];
@@ -1167,11 +1237,9 @@ async function generateDOCX(){
     children.push(new Paragraph({text:'-',size:fontSize}));
   }
 
-  // Pernyataan
   children.push(new Paragraph({text:'PERNYATAAN',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   children.push(new Paragraph({children:[new TextRun({text:PERNYATAAN_TEXT,italics:true,size:fontSize})],spacing:{after:200}}));
 
-  // Signatures per pengawas
   if(pengawasList.length>0){
     let sigCells=pengawasList.map(p=>{
       let ch=[
@@ -1182,7 +1250,6 @@ async function generateDOCX(){
       ];
       return new TableCell({children:ch,width:{size:Math.floor(100/pengawasList.length),type:WidthType.PERCENTAGE}});
     });
-    // chunk into rows of max 3 to avoid overly narrow columns
     let rows=[];
     for(let i=0;i<sigCells.length;i+=3){
       let chunk=sigCells.slice(i,i+3);
@@ -1191,10 +1258,10 @@ async function generateDOCX(){
     children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:{top:{style:'none'},bottom:{style:'none'},left:{style:'none'},right:{style:'none'},insideHorizontal:{style:'none'},insideVertical:{style:'none'}},rows}));
   }
 
-  // Lampiran Foto (halaman baru, foto + keterangan bernomor)
-  if(lampiranList.length>0){
+  let fotoOk=fotoValid();
+  if(fotoOk.length>0){
     children.push(new Paragraph({text:'LAMPIRAN FOTO',heading:HeadingLevel.HEADING_2,pageBreakBefore:true,spacing:{after:200}}));
-    lampiranList.forEach((f,i)=>{
+    fotoOk.forEach((f,i)=>{
       let maxW=450,maxH=330,r=Math.min(maxW/f.w,maxH/f.h,1);
       let tw=Math.round(f.w*r),th=Math.round(f.h*r);
       children.push(new Paragraph({children:[new ImageRun({type:'jpg',data:dataUrlToArrayBuffer(f.dataUrl),transformation:{width:tw,height:th}})],alignment:AlignmentType.CENTER,keepNext:true,spacing:{before:200,after:80}}));
@@ -1215,33 +1282,202 @@ async function generateDOCX(){
  }
 }
 
-['jenisSO','tanggalSO','tanggalSOSampai','periodeBulanTahun','tanggalLaporan','overallRating','rekomendasi','konklusi'].forEach(id=>{let el=document.getElementById(id);if(el){el.addEventListener('input',renderPreview);el.addEventListener('change',renderPreview)}});
-['jenisSO','tanggalSO'].forEach(id=>document.getElementById(id).addEventListener('change',updateTanggalSOUI));
-updateTanggalSOUI();
+/* ================= KOLABORASI TIM (Cloudflare Worker + D1) =================
+   Pola sama dengan Asset Opname: POST /p/<kode>/init, GET /p/<kode>, POST /p/<kode>/mark, GET /p/<kode>/marks?since=
+   Tiap item = satu baris ("mark"): k = "<tipe>:<id>", s = 'ok' (ada) / '' (dihapus), n = JSON isi item.
+   Tipe: lok, pgw, hp, tmn, fot (data foto), fom (keterangan + urutan foto), dan "_gen" (data umum).
+   Kode sesi diberi awalan "so-" otomatis agar tidak bentrok dengan kode Asset Opname. */
+const API=HARDCODED_WORKER_URL.replace(/\/$/,'');
+const PFX='so-';
+let CODE='',ME=(function(){try{return localStorage.getItem('laporanSO_me')||''}catch(e){return ''}})();
+let since=0,pollT=null,pending={},genRemote=null,needLampRender=false;
+$('myName').value=ME;
+
+async function api(path,body){
+  const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('Server '+r.status));
+  return d;
+}
+const setSync=(t,c)=>{const e=$('syncInfo');e.textContent=t;e.style.color=c||'#00796b';};
+function updTeamUI(){
+  const t=!!CODE;
+  $('btnTim').style.display=t?'none':'inline-block';
+  $('btnGabung').style.display=t?'none':'inline-block';
+  $('btnKeluar').style.display=t?'inline-block':'none';
+  $('myName').disabled=t;$('teamCode').disabled=t;
+}
+function pushKey(k,obj,delay){
+  if(!CODE)return;
+  clearTimeout(pending[k]);
+  const code=CODE;
+  pending[k]=setTimeout(()=>{delete pending[k];sendMark(code,k,obj,0)},delay==null?400:delay);
+}
+async function sendMark(code,k,obj,tries){
+  try{
+    await api('/p/'+PFX+code+'/mark',{k,s:obj?'ok':'',n:obj?JSON.stringify(obj):'',ts:'',who:ME});
+    if(CODE===code)setSync('✓ Tersinkron · kode: '+code);
+  }catch(e){
+    if(CODE!==code)return;
+    if(tries<2){setSync('⚠ Gagal kirim, mencoba lagi…','#c62828');setTimeout(()=>{if(!pending[k])sendMark(code,k,obj,tries+1)},3000)}
+    else setSync('⚠ Gagal sinkron ('+k.split(':')[0]+'): '+e.message,'#c62828');
+  }
+}
+const pushItem=(t,o)=>pushKey(t+':'+o._id,o);
+const pushDel=(t,id)=>pushKey(t+':'+id,null);
+function listFor(t){return {lok:lokasiList,pgw:pengawasList,hp:hasilPengawasanList,tmn:temuanList}[t]}
+
+function applyFoto(t,id,data){
+  let i=lampiranList.findIndex(a=>a._id===id);
+  if(!data){if(i>=0){lampiranList.splice(i,1);return true}return false}
+  if(i<0){lampiranList.push({_id:id,dataUrl:'',w:0,h:0,caption:'',ord:0,by:''});i=lampiranList.length-1}
+  let f=lampiranList[i];
+  if(t==='fot'){f.dataUrl=data.dataUrl||'';f.w=data.w||0;f.h=data.h||0}
+  else{f.caption=data.cap||'';f.ord=data.ord||0;f.by=data.by||''}
+  return true;
+}
+function applyMark(x){
+  if(x.k==='_gen'){genRemote=x;return false}
+  if(pending[x.k])return false;
+  const p=x.k.split(':'),t=p[0],id=p[1];
+  if(!id)return false;
+  let data=null;
+  if(x.s){try{data=JSON.parse(x.n)}catch(e){return false}}
+  if(t==='fot'||t==='fom')return applyFoto(t,id,data);
+  let arr=listFor(t);if(!arr)return false;
+  let i=arr.findIndex(a=>a._id===id);
+  if(!data){if(i>=0){arr.splice(i,1);return true}return false}
+  data._id=id;
+  if(i>=0)arr[i]=data;else arr.push(data);
+  return true;
+}
+function sortAll(){
+  [lokasiList,pengawasList,hasilPengawasanList,temuanList].forEach(a=>a.sort((x,y)=>((x.t0||0)-(y.t0||0))||(x._id<y._id?-1:1)));
+  sortLampiran();
+}
+function syncTemuanCounter(){
+  let mx=0;temuanList.forEach(t=>{let n=parseInt(t.no);if(!isNaN(n)&&n>mx)mx=n});
+  temuanCounter=Math.max(temuanCounter,mx+1);
+  if(!editingTmnId&&document.activeElement!==$('noTemuan'))$('noTemuan').value=temuanCounter;
+}
+function typingCaption(){const a=document.activeElement;return a&&a.classList&&a.classList.contains('cap-ta')}
+function renderAllLists(){
+  renderDaftarLokasi();renderDaftarPengawas();renderDaftarHasilPengawasan();renderDaftarTemuan();
+  if(typingCaption())needLampRender=true;else{needLampRender=false;renderDaftarLampiran()}
+}
+function applyGenIfIdle(){
+  if(!genRemote||pending._gen)return false;
+  const a=document.activeElement;
+  if(a&&GEN_FIELDS.indexOf(a.id)>=0)return false;
+  if(konklusiSedangDiproses||rekomendasiSedangDiproses)return false;
+  const x=genRemote;genRemote=null;
+  if(!x.s)return false;
+  let g;try{g=JSON.parse(x.n)}catch(e){return false}
+  if(JSON.stringify(g)===JSON.stringify(getGeneral()))return false;
+  setGeneral(g);
+  return true;
+}
+async function poll(){
+  if(!CODE||document.hidden)return;
+  const code=CODE;
+  try{
+    const d=await api('/p/'+PFX+code+'/marks?since='+since);
+    if(CODE!==code)return;
+    let ch=false;
+    d.marks.forEach(x=>{since=Math.max(since,x.u||0);if(applyMark(x))ch=true});
+    if(ch){sortAll();syncTemuanCounter();renderAllLists()}
+    else if(needLampRender&&!typingCaption()){needLampRender=false;renderDaftarLampiran()}
+    let g=applyGenIfIdle();
+    if(ch||g)renderPreview();
+    setSync('✓ Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · kode: '+code);
+  }catch(e){setSync('⚠ Offline / gagal sinkron: '+e.message,'#c62828')}
+}
+function startSync(){
+  updTeamUI();clearInterval(pollT);since=0;
+  poll();pollT=setInterval(poll,5000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+function bacaSetup(){
+  let n=$('myName').value.trim(),c=$('teamCode').value.trim().replace(/\s+/g,'-');
+  if(!n){alert('Isi nama Anda dulu.');return null}
+  if(!/^[A-Za-z0-9_-]{6,36}$/.test(c)){alert('Kode tim harus 6-36 karakter: huruf, angka, - atau _.');return null}
+  ME=n;try{localStorage.setItem('laporanSO_me',n)}catch(e){}
+  return c;
+}
+function buildAllMarks(){
+  const m=[];
+  const add=(t,a)=>a.forEach(o=>m.push({k:t+':'+o._id,s:'ok',n:JSON.stringify(o),ts:'',who:ME}));
+  add('lok',lokasiList);add('pgw',pengawasList);add('hp',hasilPengawasanList);add('tmn',temuanList);
+  m.push({k:'_gen',s:'ok',n:JSON.stringify(getGeneral()),ts:'',who:ME});
+  return m;
+}
+async function jadikanTim(){
+  if(CODE){alert('Sesi ini sudah mode tim (kode: '+CODE+').');return}
+  const c=bacaSetup();if(!c)return;
+  // jangan menimpa sesi yang sudah ada
+  let ada=false;
+  try{await api('/p/'+PFX+c);ada=true}catch(e){}
+  if(ada){alert('Kode "'+c+'" sudah dipakai sesi lain. Klik "Gabung Sesi Tim" kalau ingin ikut, atau pakai kode lain.');return}
+  lokasiList.forEach(o=>{if(!o.by)o.by=ME});
+  try{await api('/p/'+PFX+c+'/init',{SH:[{name:'SO',hdr:[],m:{},rows:[]}],fname:'Laporan SO',marks:buildAllMarks()})}
+  catch(e){alert('Gagal membuat sesi tim: '+e.message);return}
+  CODE=c;
+  startSync();
+  // foto dikirim satu per satu (berat), data lain sudah ikut di init
+  lampiranList.forEach((f,i)=>{if(!f.by)f.by=ME;pushFoto(f,i*400)});
+  simpanDraft(false);
+  alert('Sesi tim dibuat.\n\nBagikan kode ini ke teman Anda:\n'+c+'\n\nMereka isi nama + kode yang sama lalu klik "Gabung Sesi Tim".'+(lampiranList.length?'\n\nFoto ('+lampiranList.length+') sedang dikirim bertahap.':''));
+}
+async function gabungTim(){
+  if(CODE){alert('Anda sudah dalam sesi tim.');return}
+  const c=bacaSetup();if(!c)return;
+  const adaData=lokasiList.length||pengawasList.length||hasilPengawasanList.length||temuanList.length||lampiranList.length;
+  if(adaData&&!confirm('Data di formulir ini akan DIGANTI dengan data sesi tim. Lanjutkan?'))return;
+  try{await api('/p/'+PFX+c)}catch(e){alert('Gagal bergabung (kode tidak ditemukan?): '+e.message);return}
+  muatDataKeForm({});
+  CODE=c;
+  startSync();
+  simpanDraft(false);
+}
+async function keluarTim(){
+  if(!CODE)return;
+  if(!confirm('Keluar dari sesi tim "'+CODE+'"?\n\nData di perangkat ini tetap ada sebagai draft sendiri. Data tim di server tidak dihapus, dan Anda bisa bergabung lagi dengan kode yang sama.'))return;
+  clearInterval(pollT);
+  const code=CODE;
+  const keys=Object.keys(pending);
+  // kirim sisa perubahan yang masih antre
+  keys.forEach(k=>clearTimeout(pending[k]));
+  pending={};
+  setSync('⏳ Mengirim sisa perubahan…');
+  CODE='';
+  $('teamCode').value='';
+  setSync('Mode sendiri. Isi nama + kode tim untuk kerja bareng.');
+  updTeamUI();
+  simpanDraft(false);
+}
 
 /* ---------- Simpan / Muat Draft (localStorage) ---------- */
 const DRAFT_KEY='laporanSO_draft_v1';
 let autoSaveTimer=null;
-
-function dataUrlToArrayBuffer(dataUrl){
-  let base64=dataUrl.split(',')[1];
-  return base64ToArrayBuffer(base64);
-}
+const draftKey=()=>CODE?'laporanSO_team_'+CODE:DRAFT_KEY;
 
 function ambilDataFormSaatIni(){
   return {
-    jenisSO:document.getElementById('jenisSO').value,
-    tanggalSO:document.getElementById('tanggalSO').value,
-    tanggalSOSampai:document.getElementById('tanggalSOSampai').value,
-    periodeBulanTahun:document.getElementById('periodeBulanTahun').value,
+    jenisSO:$('jenisSO').value,
+    tanggalSO:$('tanggalSO').value,
+    tanggalSOSampai:$('tanggalSOSampai').value,
+    periodeBulanTahun:$('periodeBulanTahun').value,
     mpSelectedMonth,mpSelectedYear,
-    tanggalLaporan:document.getElementById('tanggalLaporan').value,
-    overallRating:document.getElementById('overallRating').value,
-    rekomendasi:document.getElementById('rekomendasi').value,
-    konklusi:document.getElementById('konklusi').value,
+    tanggalLaporan:$('tanggalLaporan').value,
+    overallRating:$('overallRating').value,
+    level:$('levelElaborasiSO').value,
+    rekomendasi:$('rekomendasi').value,
+    konklusi:$('konklusi').value,
     lokasiList,pengawasList,hasilPengawasanList,temuanList,temuanCounter,lampiranList,
     logoDataUrl:(logoDataUrl!==DEFAULT_LOGO_DATA_URL?logoDataUrl:null),
     logoMimeType:(logoDataUrl!==DEFAULT_LOGO_DATA_URL?logoMimeType:null),
+    team:CODE||null,
     savedAt:new Date().toISOString()
   };
 }
@@ -1254,11 +1490,12 @@ function fmtWaktu(iso){
 function simpanDraft(manual){
   try{
     let data=ambilDataFormSaatIni();
-    localStorage.setItem(DRAFT_KEY,JSON.stringify(data));
-    document.getElementById('statusSimpan').textContent=(manual?'✅ Draft disimpan':'Tersimpan otomatis')+' — '+fmtWaktu(data.savedAt);
+    localStorage.setItem(draftKey(),JSON.stringify(data));
+    localStorage.setItem('laporanSO_lastkey',draftKey());
+    $('statusSimpan').textContent=(manual?'✅ Draft disimpan':'Tersimpan otomatis')+' — '+fmtWaktu(data.savedAt)+(CODE?' (sesi tim '+CODE+')':'');
   }catch(err){
     console.error(err);
-    document.getElementById('statusSimpan').textContent='⚠️ Draft tidak tersimpan (penyimpanan browser penuh — kurangi jumlah foto lampiran).';
+    $('statusSimpan').textContent='⚠️ Draft tidak tersimpan (penyimpanan browser penuh — kurangi jumlah foto lampiran).';
     if(manual)alert('❌ Gagal menyimpan draft di perangkat ini.\n\n'+err.message+'\n\nKemungkinan karena foto lampiran terlalu banyak.');
   }
 }
@@ -1269,32 +1506,39 @@ function jadwalkanAutoSave(){
 }
 
 function muatDataKeForm(data){
-  document.getElementById('jenisSO').value=data.jenisSO||'Monthly';
-  document.getElementById('tanggalSO').value=data.tanggalSO||'';
-  document.getElementById('tanggalSOSampai').value=data.tanggalSOSampai||'';
+  $('jenisSO').value=data.jenisSO||'Monthly';
+  $('tanggalSO').value=data.tanggalSO||'';
+  $('tanggalSOSampai').value=data.tanggalSOSampai||'';
   updateTanggalSOUI();
-  document.getElementById('tanggalLaporan').value=data.tanggalLaporan||'';
-  document.getElementById('overallRating').value=data.overallRating||'Memuaskan';
-  document.getElementById('rekomendasi').value=data.rekomendasi||'';
-  document.getElementById('konklusi').value=data.konklusi||'';
+  $('tanggalLaporan').value=data.tanggalLaporan||'';
+  $('overallRating').value=data.overallRating||'Memuaskan';
+  $('levelElaborasiSO').value=data.level||'standar';
+  $('rekomendasi').value=data.rekomendasi||'';
+  $('konklusi').value=data.konklusi||'';
 
   mpSelectedMonth=(data.mpSelectedMonth!==undefined?data.mpSelectedMonth:null);
   mpSelectedYear=(data.mpSelectedYear!==undefined?data.mpSelectedYear:null);
-  document.getElementById('periodeBulanTahun').value=data.periodeBulanTahun||'';
+  $('periodeBulanTahun').value=data.periodeBulanTahun||'';
 
-  lokasiList=data.lokasiList||[];
-  pengawasList=data.pengawasList||[];
-  hasilPengawasanList=data.hasilPengawasanList||[];
-  temuanList=data.temuanList||[];
+  // migrasi draft lama: beri _id & t0 pada tiap item, lokasi string -> objek
+  lokasiList=(data.lokasiList||[]).map((l,i)=>typeof l==='string'?{_id:uid(),t0:i,by:'',v:l}:Object.assign({_id:uid(),t0:i},l));
+  pengawasList=(data.pengawasList||[]).map((x,i)=>Object.assign({_id:uid(),t0:i},x));
+  hasilPengawasanList=(data.hasilPengawasanList||[]).map((x,i)=>Object.assign({_id:uid(),t0:i},x));
+  temuanList=(data.temuanList||[]).map((x,i)=>Object.assign({_id:uid(),t0:i},x));
+  lampiranList=(data.lampiranList||[]).map((x,i)=>Object.assign({_id:uid(),ord:i,by:''},x));
+  sortLampiran();
   temuanCounter=data.temuanCounter||1;
-  lampiranList=data.lampiranList||[];
+  editingTmnId='';editingHPId='';
+  $('noTemuan').value=temuanCounter;
 
   if(data.logoDataUrl){
     logoDataUrl=data.logoDataUrl;
     logoMimeType=data.logoMimeType||'image/png';
     try{logoArrayBuffer=dataUrlToArrayBuffer(logoDataUrl)}catch(e){console.error(e)}
   }else{
-    resetLogoToDefault();
+    logoDataUrl=DEFAULT_LOGO_DATA_URL;
+    logoArrayBuffer=base64ToArrayBuffer(DEFAULT_LOGO_BASE64);
+    logoMimeType=DEFAULT_LOGO_MIME;
   }
 
   renderLogoPreview();
@@ -1303,22 +1547,30 @@ function muatDataKeForm(data){
 }
 
 function cekDraftTersimpan(){
-  let raw=localStorage.getItem(DRAFT_KEY);
+  let key=localStorage.getItem('laporanSO_lastkey')||DRAFT_KEY;
+  let raw=localStorage.getItem(key);
   if(!raw)return;
   try{
     let data=JSON.parse(raw);
-    document.getElementById('statusSimpan').textContent='Draft tersimpan terakhir — '+fmtWaktu(data.savedAt);
-    document.getElementById('draftBannerText').textContent='📂 Ditemukan draft tersimpan dari '+fmtWaktu(data.savedAt)+'. Lanjutkan pekerjaan sebelumnya?';
-    document.getElementById('draftBanner').style.display='flex';
+    $('statusSimpan').textContent='Draft tersimpan terakhir — '+fmtWaktu(data.savedAt);
+    $('draftBannerText').textContent='📂 Ditemukan draft tersimpan dari '+fmtWaktu(data.savedAt)+(data.team?' (sesi tim "'+data.team+'")':'')+'. Lanjutkan pekerjaan sebelumnya?';
+    $('draftBanner').style.display='flex';
   }catch(err){console.error(err)}
 }
 
 function lanjutkanDraft(){
-  let raw=localStorage.getItem(DRAFT_KEY);
+  let key=localStorage.getItem('laporanSO_lastkey')||DRAFT_KEY;
+  let raw=localStorage.getItem(key);
   if(!raw){alert('Draft tidak ditemukan.');return}
   try{
-    muatDataKeForm(JSON.parse(raw));
-    document.getElementById('draftBanner').style.display='none';
+    let data=JSON.parse(raw);
+    muatDataKeForm(data);
+    $('draftBanner').style.display='none';
+    if(data.team){
+      CODE=data.team;
+      $('teamCode').value=data.team;
+      startSync();
+    }
   }catch(err){
     console.error(err);
     alert('❌ Gagal memuat draft.\n\n'+err.message);
@@ -1326,23 +1578,34 @@ function lanjutkanDraft(){
 }
 
 function mulaiBaru(){
-  document.getElementById('draftBanner').style.display='none';
+  $('draftBanner').style.display='none';
 }
 
 function hapusDraft(manual){
-  localStorage.removeItem(DRAFT_KEY);
-  document.getElementById('statusSimpan').textContent='Belum ada draft tersimpan.';
-  if(manual)alert('🗑️ Draft tersimpan telah dihapus dari perangkat ini.');
+  localStorage.removeItem(draftKey());
+  $('statusSimpan').textContent='Belum ada draft tersimpan.';
+  if(manual)alert('🗑️ Draft tersimpan telah dihapus dari perangkat ini.'+(CODE?'\n(Data tim di server tidak ikut terhapus.)':''));
 }
 
-// Auto-save setiap kali ada perubahan pada preview (dipicu oleh input teks maupun aksi tambah/hapus/edit)
+/* Listener: preview + dorong data umum ke tim */
+GEN_FIELDS.concat(['periodeBulanTahun']).forEach(id=>{
+  let el=$(id);
+  if(el){
+    el.addEventListener('input',()=>{renderPreview();pushGen()});
+    el.addEventListener('change',()=>{renderPreview();pushGen()});
+  }
+});
+['jenisSO','tanggalSO'].forEach(id=>$(id).addEventListener('change',updateTanggalSOUI));
+updateTanggalSOUI();
+
+// Auto-save setiap kali ada perubahan pada preview
 const _renderPreviewAsli=renderPreview;
 renderPreview=function(){
   _renderPreviewAsli();
   jadwalkanAutoSave();
 };
 
-window.addEventListener('DOMContentLoaded',()=>{renderLogoPreview();cekDraftTersimpan();});
+window.addEventListener('DOMContentLoaded',()=>{renderLogoPreview();updTeamUI();cekDraftTersimpan();});
 </script>
 </body>
 </html>
