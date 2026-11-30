@@ -169,7 +169,8 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
   <input type="file" id="lampiranFile" accept="image/*" multiple onchange="handleLampiranUpload(event)" style="max-width:100%">
   <div style="margin-top:6px">Bisa pilih lebih dari satu foto sekaligus. Foto otomatis dikompres (maks. 640px) agar ringan dan ikut tersinkron ke anggota tim.</div>
 </div>
-<div style="font-size:10px;color:#999;margin-top:4px">versi sinkron foto: v3-selfheal</div>
+<div style="font-size:10px;color:#999;margin-top:4px">versi sinkron foto: v4-diag <button type="button" onclick="diagFoto()" style="font-size:10px;padding:2px 8px;margin-left:6px;cursor:pointer">🔍 Diagnosa foto</button></div>
+<pre id="diagFotoOut" style="display:none;font-size:11px;background:#f5f5f5;border:1px solid #ddd;padding:8px;margin-top:6px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto"></pre>
 <div id="lampiranStatus" style="font-size:11px;color:#1a237e;margin-top:6px;display:none"></div>
 <div id="daftarLampiran" style="margin-top:12px"></div>
 
@@ -894,6 +895,22 @@ function kompresFoto(file,maxSide=640,quality=0.6){
     };
     reader.readAsDataURL(file);
   });
+}
+
+async function diagFoto(){
+  const o=$('diagFotoOut');o.style.display='block';
+  if(!CODE){o.textContent='Belum bergabung ke sesi tim (CODE kosong).';return}
+  o.textContent='Mengambil data dari server…';
+  try{
+    const d=await api('/p/'+PFX+CODE+'/marks?since=0');
+    const rows=d.marks.filter(m=>/^f(ch|om|ot):/.test(m.k));
+    let t='Server mengembalikan '+d.marks.length+' baris total, '+rows.length+' baris foto.\n';
+    rows.forEach(m=>{t+=m.k+'  s='+m.s+'  panjang='+((m.n||'').length)+'  u='+m.u+'\n'});
+    t+='\nDi perangkat ini:\n';
+    lampiranList.forEach((f,i)=>{t+='foto '+(i+1)+' id='+f._id+' cn='+(f.cn||0)+' potongan_masuk='+chunkGot(f)+' dataUrl='+(f.dataUrl?f.dataUrl.length:0)+'\n'});
+    t+='\nKirim: inflight='+inflight+' waiting='+waiting+' antre='+Object.keys(pending).length;
+    o.textContent=t;
+  }catch(e){o.textContent='Gagal: '+e.message}
 }
 async function handleLampiranUpload(event){
   let files=Array.from(event.target.files||[]);
