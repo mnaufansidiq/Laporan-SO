@@ -923,7 +923,7 @@ function renderDaftarLampiran(){
   let h='<p style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px">Daftar Lampiran ('+lampiranList.length+' foto):</p>';
   lampiranList.forEach((f,i)=>{
     h+='<div class="foto-item"><div class="no">'+(i+1)+'</div>'
-      +(f.dataUrl?'<img src="'+f.dataUrl+'" alt="Foto '+(i+1)+'">':'<div class="ph">⏳ foto sedang dimuat…</div>')
+      +(f.dataUrl?'<img src="'+f.dataUrl+'" alt="Foto '+(i+1)+'">':'<div class="ph">⏳ foto sedang dimuat… ('+chunkGot(f)+'/'+(f.cn||'?')+')</div>')
       +'<div class="body"><textarea class="cap-ta" rows="3" placeholder="Keterangan foto '+(i+1)+'..." oninput="ubahKeteranganFoto(\''+f._id+'\',this.value)">'+escapeHtml(f.caption)+'</textarea>'
       +'<div class="foto-actions"><button type="button" onclick="geserFoto(\''+f._id+'\',-1)"'+(i===0?' disabled':'')+'>⬆️</button><button type="button" onclick="geserFoto(\''+f._id+'\',1)"'+(i===lampiranList.length-1?' disabled':'')+'>⬇️</button><button type="button" class="del" onclick="hapusFoto(\''+f._id+'\')">🗑️ Hapus</button>'+byTxt(f)+'</div></div></div>';
   });
@@ -932,7 +932,7 @@ function renderDaftarLampiran(){
 function ubahKeteranganFoto(id,v){
   let f=lampiranList.find(a=>a._id===id);if(!f)return;
   f.caption=v;
-  pushKey('fom:'+id,{cap:f.caption,ord:f.ord,by:ME},700);
+  pushKey('fom:'+id,fomPayload(f),700);
   renderPreview();
 }
 function geserFoto(id,d){
@@ -940,20 +940,27 @@ function geserFoto(id,d){
   if(i<0||j<0||j>=lampiranList.length)return;
   let a=lampiranList[i],b=lampiranList[j];
   let t=a.ord;a.ord=b.ord;b.ord=t;
-  pushKey('fom:'+a._id,{cap:a.caption,ord:a.ord,by:a.by},100);
-  pushKey('fom:'+b._id,{cap:b.caption,ord:b.ord,by:b.by},100);
+  pushKey('fom:'+a._id,fomPayload(a),100);
+  pushKey('fom:'+b._id,fomPayload(b),100);
   sortLampiran();renderDaftarLampiran();renderPreview();
 }
 function hapusFoto(id){
   let i=lampiranList.findIndex(a=>a._id===id);if(i<0)return;
   if(!confirm('Hapus foto nomor '+(i+1)+'?'))return;
+  let cn=lampiranList[i].cn||0;
   lampiranList.splice(i,1);
-  pushKey('fot:'+id,null,0);pushKey('fom:'+id,null,0);
+  pushKey('fom:'+id,null,0);pushKey('fot:'+id,null,0);
+  for(let c=0;c<cn;c++)pushKey('fch:'+id+':'+c,null,c*100);
   renderDaftarLampiran();renderPreview();
 }
+const CHUNK=20000;
+const fomPayload=f=>({cap:f.caption,ord:f.ord,by:f.by,cn:f.cn||0,w:f.w,h:f.h});
 function pushFoto(f,delay){
-  pushKey('fot:'+f._id,{dataUrl:f.dataUrl,w:f.w,h:f.h},delay||0);
-  pushKey('fom:'+f._id,{cap:f.caption,ord:f.ord,by:f.by},delay||0);
+  const s=f.dataUrl,n=Math.ceil(s.length/CHUNK),d=delay||0;
+  f.cn=n;
+  // potongan kecil dikirim berurutan (bergiliran), baris meta terakhir
+  for(let i=0;i<n;i++)pushKey('fch:'+f._id+':'+i,{d:s.slice(i*CHUNK,(i+1)*CHUNK)},d+i*150);
+  pushKey('fom:'+f._id,fomPayload(f),d+n*150+100);
 }
 
 /* ---------- Data umum (blok tunggal) ---------- */
@@ -1292,6 +1299,7 @@ const API=HARDCODED_WORKER_URL.replace(/\/$/,'');
 const PFX='so-';
 let CODE='',ME=(function(){try{return localStorage.getItem('laporanSO_me')||''}catch(e){return ''}})();
 let since=0,pollT=null,pending={},genRemote=null,needLampRender=false;
+let stuckSince=0;
 $('myName').value=ME;
 
 async function api(path,body){
@@ -1314,27 +1322,55 @@ function pushKey(k,obj,delay){
   const code=CODE;
   pending[k]=setTimeout(()=>{delete pending[k];sendMark(code,k,obj,0)},delay==null?400:delay);
 }
+let inflight=0,waiting=0;
+const sendingTxt=code=>'⏳ Mengirim '+(inflight+waiting)+' data… · kode: '+code;
 async function sendMark(code,k,obj,tries){
+  inflight++;
   try{
     await api('/p/'+PFX+code+'/mark',{k,s:obj?'ok':'',n:obj?JSON.stringify(obj):'',ts:'',who:ME});
-    if(CODE===code)setSync('✓ Tersinkron · kode: '+code);
+    inflight--;
+    if(CODE===code)setSync((inflight+waiting)>0?sendingTxt(code):'✓ Tersinkron · kode: '+code);
   }catch(e){
+    inflight--;
     if(CODE!==code)return;
-    if(tries<2){setSync('⚠ Gagal kirim, mencoba lagi…','#c62828');setTimeout(()=>{if(!pending[k])sendMark(code,k,obj,tries+1)},3000)}
-    else setSync('⚠ Gagal sinkron ('+k.split(':')[0]+'): '+e.message,'#c62828');
+    // coba ulang terus (jeda makin lama) agar data besar seperti foto tidak hilang kalau koneksi tersendat
+    if(tries<8){
+      waiting++;
+      setSync('⚠ Gagal kirim ('+k.split(':')[0]+'), mencoba lagi… ('+e.message+')','#c62828');
+      setTimeout(()=>{waiting--;if(CODE===code&&!pending[k])sendMark(code,k,obj,tries+1)},Math.min(2000*(tries+1),10000));
+    }else setSync('⚠ Gagal sinkron ('+k.split(':')[0]+'): '+e.message,'#c62828');
   }
 }
 const pushItem=(t,o)=>pushKey(t+':'+o._id,o);
 const pushDel=(t,id)=>pushKey(t+':'+id,null);
 function listFor(t){return {lok:lokasiList,pgw:pengawasList,hp:hasilPengawasanList,tmn:temuanList}[t]}
 
+/* Foto dikirim dalam potongan kecil (fch:<id>:<n>) + satu baris meta (fom:<id>) berisi keterangan, urutan, jumlah potongan.
+   Potongan disimpan sementara di chunkBuf dan digabung saat semua potongan sudah tiba. */
+const chunkBuf={};
+const chunkGot=f=>Object.keys(chunkBuf[f._id]||{}).length;
+function tryAssemble(f){
+  if(f.dataUrl||!(f.cn>0))return;
+  const b=chunkBuf[f._id]||{};let s='';
+  for(let i=0;i<f.cn;i++){if(b[i]==null)return;s+=b[i]}
+  f.dataUrl=s;delete chunkBuf[f._id];
+}
+function applyChunk(id,idx,data){
+  const f=lampiranList.find(a=>a._id===id);
+  if(f&&f.dataUrl)return false;          // sudah lengkap (mis. foto milik sendiri)
+  if(!chunkBuf[id])chunkBuf[id]={};
+  if(!data){delete chunkBuf[id][idx];return false}
+  chunkBuf[id][idx]=data.d;
+  if(f){tryAssemble(f);return true}
+  return false;
+}
 function applyFoto(t,id,data){
   let i=lampiranList.findIndex(a=>a._id===id);
-  if(!data){if(i>=0){lampiranList.splice(i,1);return true}return false}
-  if(i<0){lampiranList.push({_id:id,dataUrl:'',w:0,h:0,caption:'',ord:0,by:''});i=lampiranList.length-1}
+  if(!data){delete chunkBuf[id];if(i>=0){lampiranList.splice(i,1);return true}return false}
+  if(i<0){lampiranList.push({_id:id,dataUrl:'',w:0,h:0,caption:'',ord:0,by:'',cn:0});i=lampiranList.length-1}
   let f=lampiranList[i];
-  if(t==='fot'){f.dataUrl=data.dataUrl||'';f.w=data.w||0;f.h=data.h||0}
-  else{f.caption=data.cap||'';f.ord=data.ord||0;f.by=data.by||''}
+  if(t==='fot'){f.dataUrl=data.dataUrl||'';f.w=data.w||0;f.h=data.h||0}   // format lama (tanpa potongan)
+  else{f.caption=data.cap||'';f.ord=data.ord||0;f.by=data.by||'';f.cn=data.cn||0;if(data.w)f.w=data.w;if(data.h)f.h=data.h;tryAssemble(f)}
   return true;
 }
 function applyMark(x){
@@ -1344,6 +1380,7 @@ function applyMark(x){
   if(!id)return false;
   let data=null;
   if(x.s){try{data=JSON.parse(x.n)}catch(e){return false}}
+  if(t==='fch')return applyChunk(id,+p[2],data);
   if(t==='fot'||t==='fom')return applyFoto(t,id,data);
   let arr=listFor(t);if(!arr)return false;
   let i=arr.findIndex(a=>a._id===id);
@@ -1369,7 +1406,7 @@ function renderAllLists(){
 }
 /* Daftar foto otomatis disegarkan bila isi lampiranList berbeda dari yang tampil (mis. foto baru dari anggota tim) */
 let lampSigRendered='';
-const lampSig=()=>lampiranList.map(f=>f._id+(f.dataUrl?'1':'0')+'|'+(f.caption||'').length+'|'+f.ord).join(',');
+const lampSig=()=>lampiranList.map(f=>f._id+(f.dataUrl?'1':'0')+'|'+(f.caption||'').length+'|'+f.ord+'|'+chunkGot(f)).join(',');
 function refreshLampiranIfChanged(){
   if(typingCaption())return;
   const s=lampSig();
@@ -1392,7 +1429,12 @@ async function poll(){
   if(!CODE||document.hidden)return;
   const code=CODE;
   try{
-    const d=await api('/p/'+PFX+code+'/marks?since='+since);
+    // Self-heal: kalau ada foto yang tak kunjung lengkap (potongan terlewat), ambil ulang semua data dari awal
+    const stuck=lampiranList.some(f=>!f.dataUrl);
+    if(!stuck)stuckSince=0;else if(!stuckSince)stuckSince=Date.now();
+    const full=stuck&&Date.now()-stuckSince>12000;
+    if(full)stuckSince=Date.now();
+    const d=await api('/p/'+PFX+code+'/marks?since='+(full?0:since));
     if(CODE!==code)return;
     let ch=false;
     d.marks.forEach(x=>{since=Math.max(since,x.u||0);if(applyMark(x))ch=true});
@@ -1400,7 +1442,8 @@ async function poll(){
     else if(needLampRender&&!typingCaption()){needLampRender=false;renderDaftarLampiran()}
     let g=applyGenIfIdle();
     if(ch||g)renderPreview();
-    setSync('✓ Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · kode: '+code);
+    if(inflight+waiting>0)setSync(sendingTxt(code));
+    else setSync('✓ Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · kode: '+code);
   }catch(e){setSync('⚠ Offline / gagal sinkron: '+e.message,'#c62828')}
 }
 function startSync(){
