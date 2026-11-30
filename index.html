@@ -169,7 +169,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
   <input type="file" id="lampiranFile" accept="image/*" multiple onchange="handleLampiranUpload(event)" style="max-width:100%">
   <div style="margin-top:6px">Bisa pilih lebih dari satu foto sekaligus. Foto otomatis dikompres (maks. 640px) agar ringan dan ikut tersinkron ke anggota tim.</div>
 </div>
-<div style="font-size:10px;color:#999;margin-top:4px">versi sinkron foto: v4-diag <button type="button" onclick="diagFoto()" style="font-size:10px;padding:2px 8px;margin-left:6px;cursor:pointer">🔍 Diagnosa foto</button></div>
+<div style="font-size:10px;color:#999;margin-top:4px">versi sinkron foto: v5-chunk900 <button type="button" onclick="diagFoto()" style="font-size:10px;padding:2px 8px;margin-left:6px;cursor:pointer">🔍 Diagnosa foto</button></div>
 <pre id="diagFotoOut" style="display:none;font-size:11px;background:#f5f5f5;border:1px solid #ddd;padding:8px;margin-top:6px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto"></pre>
 <div id="lampiranStatus" style="font-size:11px;color:#1a237e;margin-top:6px;display:none"></div>
 <div id="daftarLampiran" style="margin-top:12px"></div>
@@ -887,8 +887,9 @@ function kompresFoto(file,maxSide=640,quality=0.6){
           return {dataUrl:c.toDataURL('image/jpeg',q),w:cw,h:ch};
         }
         let res=render(maxSide,quality);
-        // batasi ~120KB (base64) supaya cepat dikirim ke server
-        if(res.dataUrl.length>120000)res=render(512,0.5);
+        // batasi ~50KB (base64) karena dikirim per potongan 900 karakter; kecilkan bertahap bila masih besar
+        const tries=[[560,0.5],[480,0.45],[400,0.4],[320,0.4]];
+        for(let t=0;t<tries.length&&res.dataUrl.length>50000;t++)res=render(tries[t][0],tries[t][1]);
         resolve(res);
       };
       img.src=e.target.result;
@@ -924,7 +925,7 @@ async function handleLampiranUpload(event){
       let f=await kompresFoto(files[i]);
       let it={_id:uid(),dataUrl:f.dataUrl,w:f.w,h:f.h,caption:'',ord:base+i,by:ME};
       lampiranList.push(it);
-      pushFoto(it,ok*300);
+      pushFoto(it,ok*2000);
       ok++;
     }catch(err){gagal.push(err.message)}
   }
@@ -971,14 +972,14 @@ function hapusFoto(id){
   for(let c=0;c<cn;c++)pushKey('fch:'+id+':'+c,null,c*100);
   renderDaftarLampiran();renderPreview();
 }
-const CHUNK=20000;
+const CHUNK=900; // server hanya menyimpan 1000 karakter per data; 900 + pembungkus JSON {"d":"..."} tetap di bawah batas
 const fomPayload=f=>({cap:f.caption,ord:f.ord,by:f.by,cn:f.cn||0,w:f.w,h:f.h});
 function pushFoto(f,delay){
   const s=f.dataUrl,n=Math.ceil(s.length/CHUNK),d=delay||0;
   f.cn=n;
   // potongan kecil dikirim berurutan (bergiliran), baris meta terakhir
-  for(let i=0;i<n;i++)pushKey('fch:'+f._id+':'+i,{d:s.slice(i*CHUNK,(i+1)*CHUNK)},d+i*150);
-  pushKey('fom:'+f._id,fomPayload(f),d+n*150+100);
+  for(let i=0;i<n;i++)pushKey('fch:'+f._id+':'+i,{d:s.slice(i*CHUNK,(i+1)*CHUNK)},d+i*80);
+  pushKey('fom:'+f._id,fomPayload(f),d+n*80+300);
 }
 
 /* ---------- Data umum (blok tunggal) ---------- */
