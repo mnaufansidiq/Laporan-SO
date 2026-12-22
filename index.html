@@ -155,6 +155,16 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 <div id="daftarTemuan" style="margin-top:14px"></div>
 
 <hr style="border:none;border-top:1px solid #ddd;margin:16px 0">
+<h3 style="color:#00695c;font-size:14px;margin-bottom:12px">✔️ Validasi Obat</h3>
+<div class="form-row"><div class="form-group"><label>Kualifikasi</label><select id="valKualifikasi"><option>Fast Moving</option><option>Psikotropika</option><option>Harga Tinggi</option></select></div><div class="form-group"><label>Nama Obat</label><input type="text" id="valNama" maxlength="100" placeholder="Nama obat"></div></div>
+<div class="form-row"><div class="form-group"><label>Jumlah Fisik</label><input type="number" id="valFisik" min="0" step="any" oninput="updateStatusValidasi()"></div><div class="form-group"><label>Jumlah Hasil Validasi</label><input type="number" id="valHasil" min="0" step="any" oninput="updateStatusValidasi()"></div></div>
+<div id="valStatus" style="font-size:12px;font-weight:600;margin-bottom:10px;color:#777">Isi kedua jumlah untuk melihat status.</div>
+<div class="form-group"><label>Keterangan</label><select id="valKet" onchange="updateKetLain()"><option value="-">-</option></select><input type="text" id="valKetLain" maxlength="200" placeholder="Tulis keterangan lainnya" style="display:none;margin-top:6px"></div>
+<button type="button" class="btn btn-primary" id="btnTambahVal" onclick="tambahValidasi()">➕ Tambah Validasi</button>
+<button type="button" class="btn btn-secondary" id="btnBatalEditVal" onclick="batalEditValidasi()" style="display:none">✖️ Batal Edit</button>
+<div id="daftarValidasi" style="margin-top:14px"></div>
+
+<hr style="border:none;border-top:1px solid #ddd;margin:16px 0">
 <h3 style="color:#1a237e;font-size:14px;margin-bottom:12px">📝 Rekomendasi & Konklusi</h3>
 <div class="form-group"><label>Overall Rating</label><select id="overallRating"><option value="Memuaskan">Memuaskan</option><option value="Perlu Perbaikan">Perlu Perbaikan</option><option value="Tidak Memuaskan">Tidak Memuaskan</option></select></div>
 <div class="form-group"><label>Level Elaborasi AI (Rekomendasi &amp; Konklusi)</label><select id="levelElaborasiSO"><option value="ringkas">Ringkas — kalimat singkat, langsung ke inti</option><option value="standar" selected>Standar — kalimat lengkap dengan konteks secukupnya</option><option value="detail">Detail — naratif, implikasi & tindak lanjut dijelaskan</option></select></div>
@@ -395,6 +405,113 @@ function renderDaftarHasilPengawasan(){
   c.innerHTML=h;
 }
 
+/* ---------- Validasi Obat ---------- */
+let validasiList=[],editingValId='';
+const KUALIFIKASI=['Fast Moving','Psikotropika','Harga Tinggi'];
+const KET_OPSI=['Salah hitung','Belum diinput ke sistem','Salah input di sistem','Salah penempatan / tercampur','Obat rusak atau kedaluwarsa','Sedang ditelusuri','Lainnya'];
+const selisihVal=v=>Math.round((v.fisik-v.hasil)*1000)/1000;
+const statusVal=v=>selisihVal(v)===0?'Sesuai':'Tidak Sesuai';
+const fmtAngka=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:3});
+const fmtSelisih=v=>(selisihVal(v)>0?'+':'')+fmtAngka(selisihVal(v));
+const validasiPer=k=>validasiList.filter(v=>v.kualifikasi===k);
+const validasiBeda=()=>validasiList.filter(v=>selisihVal(v)!==0);
+function updateStatusValidasi(){
+  let f=$('valFisik').value,h=$('valHasil').value,st=$('valStatus'),sel=$('valKet');
+  let mode='sesuai';
+  if(f===''||h===''){
+    st.textContent='Isi kedua jumlah untuk melihat status.';st.style.color='#777';
+  }else{
+    let v={fisik:Number(f),hasil:Number(h)};
+    st.textContent='Selisih: '+fmtSelisih(v)+' · Status: '+statusVal(v);
+    st.style.color=selisihVal(v)===0?'#2e7d32':'#c62828';
+    if(selisihVal(v)!==0)mode='beda';
+  }
+  if((sel.dataset.mode||'sesuai')!==mode){
+    sel.dataset.mode=mode;
+    sel.innerHTML=mode==='beda'
+      ?'<option value="">Pilih keterangan</option>'+KET_OPSI.map(k=>'<option>'+k+'</option>').join('')
+      :'<option value="-">-</option>';
+    updateKetLain();
+  }
+}
+function updateKetLain(){$('valKetLain').style.display=$('valKet').value==='Lainnya'?'block':'none'}
+function resetFormValidasi(){
+  $('valNama').value='';$('valFisik').value='';$('valHasil').value='';$('valKetLain').value='';
+  updateStatusValidasi();
+}
+function tambahValidasi(){
+  let kualifikasi=$('valKualifikasi').value,nama=$('valNama').value.trim(),f=$('valFisik').value,h=$('valHasil').value;
+  if(!nama||f===''||h===''){alert('Nama obat, Jumlah Fisik, dan Jumlah Hasil Validasi wajib diisi!');return}
+  let fisik=Number(f),hasil=Number(h);
+  if(fisik<0||hasil<0){alert('Jumlah tidak boleh negatif.');return}
+  let ket=$('valKet').value;
+  if(selisihVal({fisik,hasil})!==0){
+    if(ket==='Lainnya')ket=$('valKetLain').value.trim();
+    if(!ket){alert('Status Tidak Sesuai: keterangan wajib diisi!');return}
+  }else ket='-';
+  let ex=editingValId?validasiList.find(a=>a._id===editingValId):null;
+  if(ex){
+    Object.assign(ex,{kualifikasi,nama,fisik,hasil,ket,by:ME});
+    pushItem('val',ex);
+    batalEditValidasi();
+  }else{
+    let it={_id:uid(),t0:Date.now(),by:ME,kualifikasi,nama,fisik,hasil,ket};
+    validasiList.push(it);
+    pushItem('val',it);
+    if(editingValId)batalEditValidasi();else resetFormValidasi();
+  }
+  renderDaftarValidasi();renderPreview();
+}
+function editValidasi(id){
+  let v=validasiList.find(a=>a._id===id);
+  if(!v)return;
+  editingValId=id;
+  $('valKualifikasi').value=v.kualifikasi;
+  $('valNama').value=v.nama;
+  $('valFisik').value=v.fisik;
+  $('valHasil').value=v.hasil;
+  $('valKetLain').value='';
+  updateStatusValidasi();
+  if(selisihVal(v)!==0){
+    if(KET_OPSI.indexOf(v.ket)>=0&&v.ket!=='Lainnya')$('valKet').value=v.ket;
+    else{$('valKet').value='Lainnya';$('valKetLain').value=v.ket}
+  }
+  updateKetLain();
+  $('btnTambahVal').textContent='💾 Update Validasi';
+  $('btnBatalEditVal').style.display='block';
+  $('valKualifikasi').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function batalEditValidasi(){
+  editingValId='';
+  $('btnTambahVal').textContent='➕ Tambah Validasi';
+  $('btnBatalEditVal').style.display='none';
+  resetFormValidasi();
+}
+function hapusValidasi(id){
+  if(id===editingValId)batalEditValidasi();
+  validasiList=validasiList.filter(a=>a._id!==id);
+  pushDel('val',id);
+  renderDaftarValidasi();renderPreview();
+}
+function renderDaftarValidasi(){
+  let c=$('daftarValidasi');
+  if(validasiList.length===0){c.innerHTML='';return}
+  let h='<p style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px">Daftar Validasi ('+validasiList.length+' obat):</p>';
+  KUALIFIKASI.forEach(k=>validasiPer(k).forEach(v=>{
+    let ok=selisihVal(v)===0;
+    h+='<div class="item-box"><div class="head"><span><strong>'+escapeHtml(v.nama)+'</strong> — '+escapeHtml(k)+byTxt(v)+'</span><span class="badge '+(ok?'badge-baik':'badge-kendala')+'">'+statusVal(v)+'</span></div><div style="color:#666">Fisik: '+fmtAngka(v.fisik)+' · Validasi: '+fmtAngka(v.hasil)+' · Selisih: '+fmtSelisih(v)+' · Keterangan: '+escapeHtml(v.ket)+'</div><div style="margin-top:8px;display:flex;gap:6px"><button type="button" onclick="editValidasi(\''+v._id+'\')" style="padding:4px 10px;font-size:11px;background:#1565c0;color:white;border:none;border-radius:4px;cursor:pointer">✏️ Edit</button><button type="button" onclick="hapusValidasi(\''+v._id+'\')" style="padding:4px 10px;font-size:11px;background:#c62828;color:white;border:none;border-radius:4px;cursor:pointer">🗑️ Hapus</button></div></div>';
+  }));
+  c.innerHTML=h;
+}
+const VAL_HEAD=['No','Nama Obat','Jumlah Fisik','Jumlah Validasi','Selisih','Status','Keterangan'];
+const valCells=(v,i)=>[i+1,v.nama,fmtAngka(v.fisik),fmtAngka(v.hasil),fmtSelisih(v),statusVal(v),v.ket];
+function validasiTeksAI(){
+  let t='\nValidasi Obat (selisih = fisik - hasil validasi):\n';
+  if(!validasiList.length)return t+'(belum ada data)\n';
+  KUALIFIKASI.forEach(k=>validasiPer(k).forEach(v=>{t+='- ['+k+'] '+v.nama+': fisik '+v.fisik+', validasi '+v.hasil+', selisih '+fmtSelisih(v)+', '+statusVal(v)+', keterangan: '+v.ket+'\n'}));
+  return t;
+}
+
 /* ---------- Temuan ---------- */
 function tambahTemuan(){
   let no=$('noTemuan').value||temuanCounter,risiko=$('risikoTemuan').value,kondisi=$('kondisiTemuan').value.trim();
@@ -554,6 +671,11 @@ function getAutoKonklusi(){
       +' Seluruh temuan tersebut memerlukan tindak lanjut dan perbaikan sesuai dengan tingkat risikonya masing-masing agar tidak berulang pada periode SO berikutnya.';
   }
 
+  if(validasiList.length){
+    let beda=validasiBeda().length;
+    p2+=' Validasi dilakukan terhadap '+validasiList.length+' item obat, dengan '+(validasiList.length-beda)+' item Sesuai dan '+beda+' item Tidak Sesuai.';
+  }
+
   let p3;
   if(rating==='Tidak Memuaskan'){
     p3='Dengan mempertimbangkan seluruh hasil pengawasan tersebut, pelaksanaan Stock Opname pada periode '+periode+' ini dinilai Tidak Memuaskan. Diperlukan tindakan perbaikan segera dan pengawasan yang lebih ketat pada periode SO berikutnya untuk memastikan seluruh temuan telah ditindaklanjuti secara tuntas.';
@@ -591,6 +713,7 @@ function buildKonklusiPrompt(){
     dataText+='(belum ada data)\n';
   }
 
+  dataText+=validasiTeksAI();
   dataText+='\nTemuan/Findings (Kritis: '+k+', Mayor: '+m+', Minor: '+mn+'):\n';
   if(temuanList.length>0){
     temuanList.forEach(t=>{dataText+='- ['+t.risiko+'] '+t.kondisi+'\n'});
@@ -691,6 +814,7 @@ function buildRekomendasiPrompt(){
   if(hasilPengawasanList.length>0){
     hasilPengawasanList.forEach((p,i)=>{dataText+=(i+1)+'. '+p.lokasi+' ['+p.kondisi+']: '+p.hasil+'\n'});
   }else{dataText+='(belum ada data)\n'}
+  dataText+=validasiTeksAI();
   dataText+='\nTemuan/Findings (Kritis: '+k+', Mayor: '+m+', Minor: '+mn+'):\n';
   if(temuanList.length>0){
     temuanList.forEach(t=>{dataText+='- ['+t.risiko+'] '+t.kondisi+'\n'});
@@ -724,7 +848,7 @@ async function generateRekomendasiAI(){
     alert('URL Worker belum dikonfigurasi.');
     return;
   }
-  if(lokasiList.length===0&&hasilPengawasanList.length===0&&temuanList.length===0){
+  if(lokasiList.length===0&&hasilPengawasanList.length===0&&temuanList.length===0&&validasiList.length===0){
     alert('Isi dulu minimal Lokasi, Hasil Pengawasan, atau Temuan sebelum generate rekomendasi dengan AI.');
     return;
   }
@@ -765,7 +889,7 @@ async function generateKonklusiAI(){
     alert('URL Worker belum dikonfigurasi.');
     return;
   }
-  if(lokasiList.length===0&&hasilPengawasanList.length===0&&temuanList.length===0){
+  if(lokasiList.length===0&&hasilPengawasanList.length===0&&temuanList.length===0&&validasiList.length===0){
     alert('Isi dulu minimal Lokasi, Hasil Pengawasan, atau Temuan sebelum generate konklusi dengan AI.');
     return;
   }
@@ -1043,7 +1167,7 @@ const PERNYATAAN_TEXT='Menyatakan bahwa proses pengawasan dilakukan secara indep
 /* ---------- Preview ---------- */
 function renderPreview(){
   let d=getData();
-  if(lokasiList.length===0&&mpSelectedMonth===null&&temuanList.length===0&&hasilPengawasanList.length===0&&lampiranList.length===0){
+  if(lokasiList.length===0&&mpSelectedMonth===null&&temuanList.length===0&&hasilPengawasanList.length===0&&validasiList.length===0&&lampiranList.length===0){
     $('previewContent').innerHTML='<p class="empty-msg">Preview akan muncul setelah Anda mengisi data.</p>';return;
   }
   let summary=getExecSummary(d);
@@ -1064,6 +1188,19 @@ function renderPreview(){
     ?'<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><tr><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Lokasi</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Tanggal</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Kondisi</th><th style="background:#1a237e;color:white;padding:8px;border:1px solid #1a237e">Hasil Pengawasan</th></tr>'
       +hasilPengawasanList.map(p=>'<tr><td style="border:1px solid #ccc;padding:8px">'+e(p.lokasi)+'</td><td style="border:1px solid #ccc;padding:8px">'+fmtTanggal(p.tanggal)+'</td><td style="border:1px solid #ccc;padding:8px">'+e(p.kondisi)+'</td><td style="border:1px solid #ccc;padding:8px">'+e(p.hasil)+'</td></tr>').join('')+'</table>'
     :'<p class="empty-msg">Belum ada hasil pengawasan.</p>';
+
+  let validasiHtml='<p class="empty-msg">Belum ada data validasi obat.</p>';
+  if(validasiList.length){
+    const td='border:1px solid #ccc;padding:5px;';
+    validasiHtml='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px"><tr>'+VAL_HEAD.map(x=>'<th style="background:#1a237e;color:white;padding:5px;border:1px solid #1a237e">'+x+'</th>').join('')+'</tr>';
+    KUALIFIKASI.forEach(k=>{
+      let rows=validasiPer(k);
+      if(!rows.length)return;
+      validasiHtml+='<tr><td colspan="7" style="'+td+'background:#e8eaf6;font-weight:bold">'+e(k)+'</td></tr>'
+        +rows.map((v,i)=>'<tr>'+valCells(v,i).map((c,j)=>'<td style="'+td+(j===5?'font-weight:bold;color:'+(selisihVal(v)===0?'#2e7d32':'#c62828'):'')+'">'+e(c)+'</td>').join('')+'</tr>').join('');
+    });
+    validasiHtml+='</table></div>';
+  }
 
   let temuanHtml='';
   if(temuanList.length===0){
@@ -1119,8 +1256,9 @@ function renderPreview(){
     +'<p style="margin:0"><strong>Overall Rating:</strong> <span style="background:#fff9c4;color:'+summary.color+';padding:2px 8px;font-weight:bold">'+e(summary.rating)+'</span></p>'
     +'<div style="'+H+'">2. HASIL PENGAWASAN</div>'+hpHtml
     +'<div style="'+H+'">3. TEMUAN / FINDINGS</div>'+temuanHtml
-    +'<div style="'+H+'">4. REKOMENDASI PENGAWAS</div>'+rekomendasiHtml
-    +'<div style="'+H+'">5. KONKLUSI</div>'+konklusiHtml
+    +'<div style="'+H+'">4. VALIDASI OBAT</div>'+validasiHtml
+    +'<div style="'+H+'">5. REKOMENDASI PENGAWAS</div>'+rekomendasiHtml
+    +'<div style="'+H+'">6. KONKLUSI</div>'+konklusiHtml
     +'<p style="margin:16px 0 0 0;font-weight:bold;color:#1a237e">Daftar Petugas Pengawas</p>'+pengawasNamesHtml
     +'<div style="'+H+'">PERNYATAAN</div><p style="margin:0;font-style:italic">'+PERNYATAAN_TEXT+'</p>'
     +ttdHtml
@@ -1221,7 +1359,22 @@ async function generateDOCX(){
     });
   }
 
-  children.push(new Paragraph({text:'4. REKOMENDASI PENGAWAS',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
+  children.push(new Paragraph({text:'4. VALIDASI OBAT',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
+  if(validasiList.length){
+    const W=[6,26,12,12,10,14,20];
+    const vr=[new TableRow({tableHeader:true,children:VAL_HEAD.map((x,j)=>cc(x,{bold:true,color:'FFFFFF',fill:'1A237E',width:W[j],size:18}))})];
+    KUALIFIKASI.forEach(k=>{
+      let rows=validasiPer(k);
+      if(!rows.length)return;
+      vr.push(new TableRow({children:[new TableCell({columnSpan:7,shading:{fill:'E8EAF6'},children:[new Paragraph({children:[new TextRun({text:k,bold:true,size:18})]})]})]}));
+      rows.forEach((v,i)=>vr.push(new TableRow({children:valCells(v,i).map((c,j)=>cc(c,{width:W[j],size:18,bold:j===5,color:j===5?(selisihVal(v)===0?'2E7D32':'C62828'):undefined}))})));
+    });
+    children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:W.map(w=>w*90),rows:vr}));
+  }else{
+    children.push(new Paragraph({text:'Belum ada data validasi obat.'}));
+  }
+
+  children.push(new Paragraph({text:'5. REKOMENDASI PENGAWAS',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   let rekBlocks=parseKonklusiBlocks(d.rekomendasi);
   if(rekBlocks.length===0){
     children.push(new Paragraph({text:'-',size:fontSize}));
@@ -1238,7 +1391,7 @@ async function generateDOCX(){
     });
   }
 
-  children.push(new Paragraph({text:'5. KONKLUSI',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
+  children.push(new Paragraph({text:'6. KONKLUSI',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   let konklusiBlocks=parseKonklusiBlocks(d.konklusi);
   if(konklusiBlocks.length===0){
     children.push(new Paragraph({text:'-',size:fontSize}));
@@ -1362,7 +1515,7 @@ async function sendMark(code,k,obj,tries){
 }
 const pushItem=(t,o)=>pushKey(t+':'+o._id,o);
 const pushDel=(t,id)=>pushKey(t+':'+id,null);
-function listFor(t){return {lok:lokasiList,pgw:pengawasList,hp:hasilPengawasanList,tmn:temuanList}[t]}
+function listFor(t){return {lok:lokasiList,pgw:pengawasList,hp:hasilPengawasanList,tmn:temuanList,val:validasiList}[t]}
 
 /* Foto dikirim dalam potongan kecil (fch:<id>:<n>) + satu baris meta (fom:<id>) berisi keterangan, urutan, jumlah potongan.
    Potongan disimpan sementara di chunkBuf dan digabung saat semua potongan sudah tiba. */
@@ -1409,7 +1562,7 @@ function applyMark(x){
   return true;
 }
 function sortAll(){
-  [lokasiList,pengawasList,hasilPengawasanList,temuanList].forEach(a=>a.sort((x,y)=>((x.t0||0)-(y.t0||0))||(x._id<y._id?-1:1)));
+  [lokasiList,pengawasList,hasilPengawasanList,temuanList,validasiList].forEach(a=>a.sort((x,y)=>((x.t0||0)-(y.t0||0))||(x._id<y._id?-1:1)));
   sortLampiran();
 }
 function syncTemuanCounter(){
@@ -1420,7 +1573,7 @@ function syncTemuanCounter(){
 function typingCaption(){const a=document.activeElement;return a&&a.classList&&a.classList.contains('cap-ta')}
 function renderAllLists(){
   // tiap daftar dibungkus try/catch supaya satu error tidak menghentikan daftar lain (mis. daftar foto)
-  [renderDaftarLokasi,renderDaftarPengawas,renderDaftarHasilPengawasan,renderDaftarTemuan].forEach(fn=>{try{fn()}catch(e){console.error(e)}});
+  [renderDaftarLokasi,renderDaftarPengawas,renderDaftarHasilPengawasan,renderDaftarValidasi,renderDaftarTemuan].forEach(fn=>{try{fn()}catch(e){console.error(e)}});
   if(typingCaption())needLampRender=true;else{needLampRender=false;try{renderDaftarLampiran()}catch(e){console.error(e)}}
 }
 /* Daftar foto otomatis disegarkan bila isi lampiranList berbeda dari yang tampil (mis. foto baru dari anggota tim) */
@@ -1481,7 +1634,7 @@ function bacaSetup(){
 function buildAllMarks(){
   const m=[];
   const add=(t,a)=>a.forEach(o=>m.push({k:t+':'+o._id,s:'ok',n:JSON.stringify(o),ts:'',who:ME}));
-  add('lok',lokasiList);add('pgw',pengawasList);add('hp',hasilPengawasanList);add('tmn',temuanList);
+  add('lok',lokasiList);add('pgw',pengawasList);add('hp',hasilPengawasanList);add('tmn',temuanList);add('val',validasiList);
   m.push({k:'_gen',s:'ok',n:JSON.stringify(getGeneral()),ts:'',who:ME});
   return m;
 }
@@ -1505,7 +1658,7 @@ async function jadikanTim(){
 async function gabungTim(){
   if(CODE){alert('Anda sudah dalam sesi tim.');return}
   const c=bacaSetup();if(!c)return;
-  const adaData=lokasiList.length||pengawasList.length||hasilPengawasanList.length||temuanList.length||lampiranList.length;
+  const adaData=lokasiList.length||pengawasList.length||hasilPengawasanList.length||temuanList.length||validasiList.length||lampiranList.length;
   if(adaData&&!confirm('Data di formulir ini akan DIGANTI dengan data sesi tim. Lanjutkan?'))return;
   try{await api('/p/'+PFX+c)}catch(e){alert('Gagal bergabung (kode tidak ditemukan?): '+e.message);return}
   muatDataKeForm({});
@@ -1547,7 +1700,7 @@ function ambilDataFormSaatIni(){
     level:$('levelElaborasiSO').value,
     rekomendasi:$('rekomendasi').value,
     konklusi:$('konklusi').value,
-    lokasiList,pengawasList,hasilPengawasanList,temuanList,temuanCounter,lampiranList,
+    lokasiList,pengawasList,hasilPengawasanList,temuanList,temuanCounter,validasiList,lampiranList,
     logoDataUrl:(logoDataUrl!==DEFAULT_LOGO_DATA_URL?logoDataUrl:null),
     logoMimeType:(logoDataUrl!==DEFAULT_LOGO_DATA_URL?logoMimeType:null),
     team:CODE||null,
@@ -1599,6 +1752,8 @@ function muatDataKeForm(data){
   hasilPengawasanList=(data.hasilPengawasanList||[]).map((x,i)=>Object.assign({_id:uid(),t0:i},x));
   temuanList=(data.temuanList||[]).map((x,i)=>Object.assign({_id:uid(),t0:i},x));
   lampiranList=(data.lampiranList||[]).map((x,i)=>Object.assign({_id:uid(),ord:i,by:''},x));
+  validasiList=(data.validasiList||[]).map((x,i)=>Object.assign({_id:uid(),t0:i},x));
+  batalEditValidasi();
   sortLampiran();
   temuanCounter=data.temuanCounter||1;
   editingTmnId='';editingHPId='';
@@ -1615,7 +1770,7 @@ function muatDataKeForm(data){
   }
 
   renderLogoPreview();
-  renderDaftarLokasi();renderDaftarPengawas();renderDaftarHasilPengawasan();renderDaftarTemuan();renderDaftarLampiran();
+  renderDaftarLokasi();renderDaftarPengawas();renderDaftarHasilPengawasan();renderDaftarValidasi();renderDaftarTemuan();renderDaftarLampiran();
   renderPreview();
 }
 
