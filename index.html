@@ -156,7 +156,7 @@ header h1{font-size:22px}header p{font-size:13px;opacity:0.9;margin-top:4px}
 
 <hr style="border:none;border-top:1px solid #ddd;margin:16px 0">
 <h3 style="color:#00695c;font-size:14px;margin-bottom:12px">✔️ Validasi Obat</h3>
-<div class="form-row"><div class="form-group"><label>Kualifikasi</label><select id="valKualifikasi"><option>Fast Moving</option><option>Psikotropika</option><option>Harga Tinggi</option></select></div><div class="form-group"><label>Nama Obat</label><input type="text" id="valNama" maxlength="100" placeholder="Nama obat"></div></div>
+<div class="form-row"><div class="form-group"><label>Kualifikasi</label><select id="valKualifikasi"><option>Fast Moving</option><option>Psikotropika</option><option>Harga Termahal</option><option>Qty Tertinggi</option></select></div><div class="form-group"><label>Nama Obat</label><input type="text" id="valNama" maxlength="100" placeholder="Nama obat"></div></div>
 <div class="form-row"><div class="form-group"><label>Jumlah Fisik</label><input type="number" id="valFisik" min="0" step="any" oninput="updateStatusValidasi()"></div><div class="form-group"><label>Jumlah Hasil Validasi</label><input type="number" id="valHasil" min="0" step="any" oninput="updateStatusValidasi()"></div></div>
 <div id="valStatus" style="font-size:12px;font-weight:600;margin-bottom:10px;color:#777">Isi kedua jumlah untuk melihat status.</div>
 <div class="form-group"><label>Keterangan</label><select id="valKet" onchange="updateKetLain()"><option value="-">-</option></select><input type="text" id="valKetLain" maxlength="200" placeholder="Tulis keterangan lainnya" style="display:none;margin-top:6px"></div>
@@ -407,13 +407,14 @@ function renderDaftarHasilPengawasan(){
 
 /* ---------- Validasi Obat ---------- */
 let validasiList=[],editingValId='';
-const KUALIFIKASI=['Fast Moving','Psikotropika','Harga Tinggi'];
+const KUALIFIKASI=['Fast Moving','Psikotropika','Harga Termahal','Qty Tertinggi'];
 const KET_OPSI=['Salah hitung','Belum diinput ke sistem','Salah input di sistem','Salah penempatan / tercampur','Obat rusak atau kedaluwarsa','Sedang ditelusuri','Lainnya'];
 const selisihVal=v=>Math.round((v.fisik-v.hasil)*1000)/1000;
 const statusVal=v=>selisihVal(v)===0?'Sesuai':'Tidak Sesuai';
 const fmtAngka=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:3});
 const fmtSelisih=v=>(selisihVal(v)>0?'+':'')+fmtAngka(selisihVal(v));
-const validasiPer=k=>validasiList.filter(v=>v.kualifikasi===k);
+const namaKual=v=>v.kualifikasi==='Harga Tinggi'?'Harga Termahal':v.kualifikasi;
+const validasiPer=k=>validasiList.filter(v=>namaKual(v)===k);
 const validasiBeda=()=>validasiList.filter(v=>selisihVal(v)!==0);
 function updateStatusValidasi(){
   let f=$('valFisik').value,h=$('valHasil').value,st=$('valStatus'),sel=$('valKet');
@@ -466,7 +467,7 @@ function editValidasi(id){
   let v=validasiList.find(a=>a._id===id);
   if(!v)return;
   editingValId=id;
-  $('valKualifikasi').value=v.kualifikasi;
+  $('valKualifikasi').value=namaKual(v);
   $('valNama').value=v.nama;
   $('valFisik').value=v.fisik;
   $('valHasil').value=v.hasil;
