@@ -1288,7 +1288,7 @@ async function generateDOCX(){
   if(!docxLib){throw new Error('Library docx gagal dimuat dari CDN. Coba refresh halaman (Ctrl+Shift+R) atau cek koneksi internet.')}
   let {Document,Packer,Paragraph,TextRun,Table,TableCell,TableRow,WidthType,AlignmentType,convertInchesToTwip,HeadingLevel,ImageRun}=docxLib;
   let fontSize=22;
-  const FONT_DESK='Arial'; // font deskripsi
+  const FONT_DESK='Times New Roman'; // font deskripsi
   const desk=(text,o={})=>new TextRun(Object.assign({text,font:FONT_DESK,size:fontSize},o));
   let summary=getExecSummary(d);
   function cc(text,opts={}){return new TableCell({children:[new Paragraph({children:[new TextRun({text:String(text),bold:opts.bold,size:opts.size||fontSize,font:opts.font,color:opts.color})],alignment:opts.align})],width:{size:opts.width||20,type:WidthType.PERCENTAGE},shading:opts.fill?{fill:opts.fill}:undefined})}
@@ -1365,11 +1365,11 @@ async function generateDOCX(){
   children.push(new Paragraph({text:'4. VALIDASI OBAT',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   if(validasiList.length){
     const W=[6,26,12,12,10,14,20];
-    const vr=[new TableRow({tableHeader:true,children:VAL_HEAD.map((x,j)=>cc(x,{bold:true,color:'FFFFFF',fill:'1A237E',width:W[j],size:18}))})];
+    const vr=[new TableRow({tableHeader:true,children:VAL_HEAD.map((x,j)=>cc(x,{bold:true,color:'FFFFFF',fill:'1A237E',width:W[j],size:22}))})];
     KUALIFIKASI.forEach(k=>{
       let rows=validasiPer(k);
       if(!rows.length)return;
-      vr.push(new TableRow({children:[new TableCell({columnSpan:7,shading:{fill:'E8EAF6'},children:[new Paragraph({children:[new TextRun({text:k,bold:true,size:18})]})]})]}));
+      vr.push(new TableRow({children:[new TableCell({columnSpan:7,shading:{fill:'E8EAF6'},children:[new Paragraph({children:[new TextRun({text:k,bold:true,size:22})]})]})]}));
       rows.forEach((v,i)=>vr.push(new TableRow({children:valCells(v,i).map((c,j)=>cc(c,{width:W[j],font:FONT_DESK,bold:j===5,color:j===5?(selisihVal(v)===0?'2E7D32':'C62828'):undefined}))})));
     });
     children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:W.map(w=>w*90),rows:vr}));
@@ -1411,15 +1411,6 @@ async function generateDOCX(){
     });
   }
 
-  children.push(new Paragraph({children:[new TextRun({text:'Daftar Petugas Pengawas',bold:true,color:'1A237E',size:fontSize})],spacing:{before:300,after:100}}));
-  if(pengawasList.length>0){
-    let pr2=[new TableRow({children:[cc('No',{bold:true,color:'FFFFFF',fill:'1A237E',width:10}),cc('Nama',{bold:true,color:'FFFFFF',fill:'1A237E',width:50}),cc('ID Number',{bold:true,color:'FFFFFF',fill:'1A237E',width:40})]})];
-    pengawasList.forEach((p,i)=>{pr2.push(new TableRow({children:[cc(i+1,{width:10}),cc(p.nama,{width:50}),cc(p.id||'-',{width:40})]}))});
-    children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:pr2}));
-  }else{
-    children.push(new Paragraph({text:'-',size:fontSize}));
-  }
-
   children.push(new Paragraph({text:'PERNYATAAN',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   children.push(new Paragraph({children:[desk(PERNYATAAN_TEXT,{italics:true})],spacing:{after:200}}));
 
@@ -1449,11 +1440,11 @@ async function generateDOCX(){
       let tw=Math.round(f.w*r),th=Math.round(f.h*r);
       children.push(new Paragraph({children:[new ImageRun({type:'jpg',data:dataUrlToArrayBuffer(f.dataUrl),transformation:{width:tw,height:th}})],alignment:AlignmentType.CENTER,keepNext:true,spacing:{before:200,after:80}}));
       let cap=(f.caption||'').trim()||'(tanpa keterangan)';
-      children.push(new Paragraph({children:[new TextRun({text:'Foto '+(i+1)+'. ',bold:true,size:20}),new TextRun({text:cap,size:20})],alignment:AlignmentType.CENTER,spacing:{after:300}}));
+      children.push(new Paragraph({children:[new TextRun({text:'Foto '+(i+1)+'. ',bold:true,size:22}),new TextRun({text:cap,size:22})],alignment:AlignmentType.CENTER,spacing:{after:300}}));
     });
   }
 
-  let doc=new Document({sections:[{properties:{page:{margin:{top:convertInchesToTwip(1),bottom:convertInchesToTwip(1),left:convertInchesToTwip(1),right:convertInchesToTwip(1)}}},children:children}]});
+  let doc=new Document({styles:{default:{document:{run:{font:FONT_DESK,size:22}},heading2:{run:{font:FONT_DESK,size:24,color:'2E74B5'},paragraph:{keepNext:true}}}},sections:[{properties:{page:{margin:{top:convertInchesToTwip(1),bottom:convertInchesToTwip(1),left:convertInchesToTwip(1),right:convertInchesToTwip(1)}}},children:children}]});
   let blob=await Packer.toBlob(doc);
   let periodeSlug=(d.periodeBulan||'Tanpa_Periode').replace(/\s+/g,'_');
   let filename='Laporan_Pengawas_SO_'+periodeSlug+'.docx';
