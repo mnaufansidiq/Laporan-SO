@@ -1291,7 +1291,7 @@ async function generateDOCX(){
   const FONT_DESK='Arial'; // font deskripsi
   const desk=(text,o={})=>new TextRun(Object.assign({text,font:FONT_DESK,size:fontSize},o));
   let summary=getExecSummary(d);
-  function cc(text,opts={}){return new TableCell({children:[new Paragraph({children:[new TextRun({text:String(text),bold:opts.bold,size:opts.size||fontSize,color:opts.color})],alignment:opts.align})],width:{size:opts.width||20,type:WidthType.PERCENTAGE},shading:opts.fill?{fill:opts.fill}:undefined})}
+  function cc(text,opts={}){return new TableCell({children:[new Paragraph({children:[new TextRun({text:String(text),bold:opts.bold,size:opts.size||fontSize,font:opts.font,color:opts.color})],alignment:opts.align})],width:{size:opts.width||20,type:WidthType.PERCENTAGE},shading:opts.fill?{fill:opts.fill}:undefined})}
 
   let children=[];
 
@@ -1341,7 +1341,7 @@ async function generateDOCX(){
   children.push(new Paragraph({text:'2. HASIL PENGAWASAN',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   if(hasilPengawasanList.length>0){
     let hr=[new TableRow({children:[cc('Lokasi',{bold:true,color:'FFFFFF',fill:'1A237E',width:25}),cc('Tanggal',{bold:true,color:'FFFFFF',fill:'1A237E',width:15}),cc('Kondisi',{bold:true,color:'FFFFFF',fill:'1A237E',width:15}),cc('Hasil Pengawasan',{bold:true,color:'FFFFFF',fill:'1A237E',width:45})]})];
-    hasilPengawasanList.forEach(p=>{hr.push(new TableRow({children:[cc(p.lokasi,{width:25}),cc(fmtTanggal(p.tanggal),{width:15}),cc(p.kondisi,{width:15}),cc(p.hasil,{width:45})]}))});
+    hasilPengawasanList.forEach(p=>{hr.push(new TableRow({children:[cc(p.lokasi,{width:25,font:FONT_DESK}),cc(fmtTanggal(p.tanggal),{width:15,font:FONT_DESK}),cc(p.kondisi,{width:15,font:FONT_DESK}),cc(p.hasil,{width:45,font:FONT_DESK})]}))});
     children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:hr}));
   }else{
     children.push(new Paragraph({text:'Belum ada data hasil pengawasan.',size:fontSize,italics:true}));
@@ -1355,7 +1355,7 @@ async function generateDOCX(){
       let rc=t.risiko==='Kritis'?'C62828':t.risiko==='Mayor'?'EF6C00':'F9A825';
       let rows=[
         new TableRow({children:[new TableCell({children:[new Paragraph({children:[new TextRun({text:'Temuan #'+t.no+' — Risiko: '+t.risiko,bold:true,size:24,color:'FFFFFF'})]})],columnSpan:2,shading:{fill:rc}})]}),
-        new TableRow({children:[cc('Kondisi',{bold:true,width:20,fill:'F1F3F9'}),cc(t.kondisi,{width:80})]})
+        new TableRow({children:[cc('Kondisi',{bold:true,width:20,fill:'F1F3F9'}),cc(t.kondisi,{width:80,font:FONT_DESK})]})
       ];
       children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows}));
       children.push(new Paragraph({spacing:{after:200}}));
@@ -1370,7 +1370,7 @@ async function generateDOCX(){
       let rows=validasiPer(k);
       if(!rows.length)return;
       vr.push(new TableRow({children:[new TableCell({columnSpan:7,shading:{fill:'E8EAF6'},children:[new Paragraph({children:[new TextRun({text:k,bold:true,size:18})]})]})]}));
-      rows.forEach((v,i)=>vr.push(new TableRow({children:valCells(v,i).map((c,j)=>cc(c,{width:W[j],size:18,bold:j===5,color:j===5?(selisihVal(v)===0?'2E7D32':'C62828'):undefined}))})));
+      rows.forEach((v,i)=>vr.push(new TableRow({children:valCells(v,i).map((c,j)=>cc(c,{width:W[j],font:FONT_DESK,bold:j===5,color:j===5?(selisihVal(v)===0?'2E7D32':'C62828'):undefined}))})));
     });
     children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},columnWidths:W.map(w=>w*90),rows:vr}));
   }else{
