@@ -1288,6 +1288,8 @@ async function generateDOCX(){
   if(!docxLib){throw new Error('Library docx gagal dimuat dari CDN. Coba refresh halaman (Ctrl+Shift+R) atau cek koneksi internet.')}
   let {Document,Packer,Paragraph,TextRun,Table,TableCell,TableRow,WidthType,AlignmentType,convertInchesToTwip,HeadingLevel,ImageRun}=docxLib;
   let fontSize=22;
+  const FONT_DESK='Arial'; // font deskripsi
+  const desk=(text,o={})=>new TextRun(Object.assign({text,font:FONT_DESK,size:fontSize},o));
   let summary=getExecSummary(d);
   function cc(text,opts={}){return new TableCell({children:[new Paragraph({children:[new TextRun({text:String(text),bold:opts.bold,size:opts.size||fontSize,color:opts.color})],alignment:opts.align})],width:{size:opts.width||20,type:WidthType.PERCENTAGE},shading:opts.fill?{fill:opts.fill}:undefined})}
 
@@ -1332,9 +1334,9 @@ async function generateDOCX(){
   }
 
   children.push(new Paragraph({text:'1. EXECUTIVE SUMMARY',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
-  children.push(new Paragraph({text:summary.p1,size:fontSize,spacing:{after:100}}));
-  children.push(new Paragraph({text:summary.p2,size:fontSize,spacing:{after:100}}));
-  children.push(new Paragraph({children:[new TextRun({text:'Overall Rating: ',bold:true,size:fontSize}),new TextRun({text:summary.rating,bold:true,size:fontSize,color:summary.color.replace('#','')})]}));
+  children.push(new Paragraph({children:[desk(summary.p1)],spacing:{after:100}}));
+  children.push(new Paragraph({children:[desk(summary.p2)],spacing:{after:100}}));
+  children.push(new Paragraph({children:[desk('Overall Rating: ',{bold:true}),desk(summary.rating,{bold:true,color:summary.color.replace('#','')})]}));
 
   children.push(new Paragraph({text:'2. HASIL PENGAWASAN',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   if(hasilPengawasanList.length>0){
@@ -1347,7 +1349,7 @@ async function generateDOCX(){
 
   children.push(new Paragraph({text:'3. TEMUAN / FINDINGS',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
   if(temuanList.length===0){
-    children.push(new Paragraph({text:'Tidak ditemukan temuan yang signifikan selama pelaksanaan pengawasan Stock Opname.',size:fontSize}));
+    children.push(new Paragraph({children:[desk('Tidak ditemukan temuan yang signifikan selama pelaksanaan pengawasan Stock Opname.')]}));
   }else{
     temuanList.forEach(t=>{
       let rc=t.risiko==='Kritis'?'C62828':t.risiko==='Mayor'?'EF6C00':'F9A825';
@@ -1383,11 +1385,11 @@ async function generateDOCX(){
     rekBlocks.forEach(blk=>{
       if(blk.type==='bullets'){
         blk.items.forEach(it=>{
-          children.push(new Paragraph({children:[new TextRun({text:'•  '+it,size:fontSize})],indent:{left:360},spacing:{after:80}}));
+          children.push(new Paragraph({children:[desk('•  '+it)],indent:{left:360},spacing:{after:80}}));
         });
         children.push(new Paragraph({spacing:{after:100}}));
       }else{
-        children.push(new Paragraph({text:blk.content,size:fontSize,spacing:{after:150}}));
+        children.push(new Paragraph({children:[desk(blk.content)],spacing:{after:150}}));
       }
     });
   }
@@ -1400,11 +1402,11 @@ async function generateDOCX(){
     konklusiBlocks.forEach(blk=>{
       if(blk.type==='bullets'){
         blk.items.forEach(it=>{
-          children.push(new Paragraph({children:[new TextRun({text:'•  '+it,size:fontSize})],indent:{left:360},spacing:{after:80}}));
+          children.push(new Paragraph({children:[desk('•  '+it)],indent:{left:360},spacing:{after:80}}));
         });
         children.push(new Paragraph({spacing:{after:100}}));
       }else{
-        children.push(new Paragraph({text:blk.content,size:fontSize,spacing:{after:150}}));
+        children.push(new Paragraph({children:[desk(blk.content)],spacing:{after:150}}));
       }
     });
   }
@@ -1419,7 +1421,7 @@ async function generateDOCX(){
   }
 
   children.push(new Paragraph({text:'PERNYATAAN',heading:HeadingLevel.HEADING_2,spacing:{before:400,after:100}}));
-  children.push(new Paragraph({children:[new TextRun({text:PERNYATAAN_TEXT,italics:true,size:fontSize})],spacing:{after:200}}));
+  children.push(new Paragraph({children:[desk(PERNYATAAN_TEXT,{italics:true})],spacing:{after:200}}));
 
   if(pengawasList.length>0){
     let sigCells=pengawasList.map(p=>{
